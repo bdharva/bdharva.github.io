@@ -1902,7 +1902,7 @@ set("data-updated", `Data updated ${new Date(B.generated + "T12:00:00").toLocale
 
   const F = M.fit;
   set("mem-how", `<p><b>The rankings.</b> The committee's final rankings for each season it's picked a playoff (${SPAN}, skipping 2020), plus this week's ${PN_POLL} for ${B.season}. The BCS is stood in for by the committee's top 2, since the BCS formula is gone.</p>` +
-    `<p><b>The formats.</b> BCS: top 2. 4 teams: top 4. 12 teams: the five highest-ranked conference champions plus the next seven; byes go to the top four seeds, except in 2024, when they went to the four best-ranked champions. 24 teams (2027): the Power 4 champions (Power 5 before 2024) plus the best-ranked Group of 5 (now 6) champion, then at-large teams to 24, with the top 8 getting byes. The 24-team format has no Power 4 title games, so its replay crowns those champions on regular-season conference record (ties to the better-ranked team) and gives each title-game loser its loss back.</p>` +
+    `<p><b>The formats.</b> BCS: top 2. 4 teams: top 4. 12 teams: the five highest-ranked conference champions plus the next seven; byes go to the top four seeds, except in 2024, when they went to the four best-ranked champions. From 2026 it's the Power 4 champions, the best-ranked Group of 6 team (champion or not), and Notre Dame if it's in the top 12, then at-large teams. 24 teams (2027): the Power 4 champions (Power 5 before 2024) plus the best-ranked Group of 5 (now 6) champion, then at-large teams to 24, with the top 8 getting byes. The 24-team format has no Power 4 title games, so its replay crowns those champions on regular-season conference record (ties to the better-ranked team) and gives each title-game loser its loss back.</p>` +
     `<p><b>Flipping a game.</b> Every FBS game before the final rankings gets replayed the other way, one at a time. In the committee's final rankings, a loss is worth about <b>${fmt(F.loss_power, 1)}</b> spots for a Power 4 team (${fmt(F.loss_g5, 1)} for a Group of 5 team) once you account for how good the team is (its scoreboard rating) and its conference. So the loser moves up that much, the winner down that much, and a flipped conference title game also hands the other team the title. Everything else stays as it happened, including the rest of each conference race. Teams outside the 25 are slotted in behind it by the same fit.</p>` +
     `<p><b>Reading the strip.</b> "Season over": the team misses the field with the loss and makes it with a win. "In either way" or "Out either way": the result doesn't change whether the team is in. "Cost a bye": in either way, but a win would have changed the team's own first-round bye. "Byes shuffled": in either way, and the result moved someone else's bye. "Changed the field": the loser isn't affected, but someone else gets in or out. The numbers in parentheses are the team's seed with the loss.</p>` +
     `<p><b>The bowls.</b> A bowl "loses" a team when that team would be in a 24-team field but not a 12-team one. On-paper gaps are the difference in scoreboard ratings from the regular season, plus a fitted home-field edge where there's a home team. In a 24-team bracket, seeds 9–16 host 17–24 and seeds 1–8 host the second round (assuming the higher seed advances).</p>` +
@@ -2172,7 +2172,7 @@ function cpOpen(anchor) {
 }
 
 // ======================================================================================
-// FRONT PAGE: title week, the field as it stands, was four enough, then Contenders, the Big Ten race and the roundup
+// FRONT PAGE: title week, the field as it stands, was four enough, then Contenders, good or lucky and the roundup
 // ======================================================================================
 (function front() {
   const TW = B.title_week, MM = B.memoriam, SFR = (B.stories && B.stories.front) || {};
@@ -2201,15 +2201,21 @@ function cpOpen(anchor) {
     const gainers = shown.flatMap(g => [g.home_id, g.away_id].filter(w => g.sides[w].in.includes(nm(w))).map(nm));
     const byeN = shown.filter(g => Object.values(g.sides).some(v => v.bye_in.length)).length;
     set("f-tw-hl", SFR.tw_hl || (gainers.length ? `${andList(gainers)} ${gainers.length > 1 ? "are" : "is"} one win from the 12-team field` : "Title week decides the seeds") +
-      (byeN ? `, and ${word(byeN)} other title games move the byes` : ""));
-    set("f-tw-dek", SFR.tw_dek || `How each result would change the 12-team field, picked from this week's ${PN_POLL}. The loser drops about ${fmt(MM.fit.loss_power, 0)} spots. Win chances are ESPN's FPI.`);
+      (byeN ? `, and ${word(byeN)} other title ${byeN > 1 ? "games move" : "game moves"} the byes` : ""));
+    const inField = new Set([...TW.field, ...TW.first_out].map(t => t.team));
+    const wday = iso => new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "long" });
+    const pl = (TW.played || []).filter(p => inField.has(p.winner) || inField.has(p.loser)), played = pl.map(p => `${p.winner} beat ${p.loser} ${p.score}`);
+    set("f-tw-dek", SFR.tw_dek || `How each result would change the 12-team field, picked from this week's ${PN_POLL}.${played.length ? ` On ${wday(pl[0].date)}, ${andList(played)}.` : ""} A ranked loser drops about two spots, as title-game losers have since 2014. Win chances are ESPN's FPI.`);
     set("f-tw-note", quiet.length ? `No change to the field from the ${andList(quiet.map(g => g.title.replace(" Championship", "")))} title games.` : "");
     // ---- the field as it stands ----
     const champs = TW.field.filter(t => t.champ).length;
     set("f-field-hl", SFR.field_hl || "If it were picked today");
-    set("f-field-dek", `From this week's ${PN_POLL}. The ${word(champs)} best-ranked conference champions get in, and the top four get byes.${PN === "CFP" ? "" : " The committee's rankings come out Tuesday."}`);
+    const g6 = TW.field.concat(TW.first_out).find(t => t.g6);
+    set("f-field-dek", `From this week's ${PN_POLL}${(TW.played || []).length ? " and the title games played so far" : ""}. ` +
+      (B.season >= 2026 ? `The Power 4 champions and the best-ranked Group of 6 team get in, and the top four get byes.${g6 ? ` That's ${g6.team} for now.` : ""}`
+        : `The ${word(champs)} best-ranked conference champions get in, and the top four get byes.`) + (PN === "CFP" ? "" : " The committee's rankings come out Tuesday."));
     const frow = (t, lead) => `<div class="row" style="grid-template-columns:22px auto minmax(0,1fr) auto"><span class="wk">${lead}</span><span>${tlg(t.tid)}</span><span><b>${t.team}</b> ${t.record}</span>` +
-      `<span class="rtag${t.bye ? " w" : ""}">${[t.bye ? "Bye" : "", t.champ ? "Champ" : ""].filter(Boolean).join(" · ")}</span></div>`;
+      `<span class="rtag${t.bye ? " w" : ""}">${[t.bye ? "Bye" : "", t.g6 ? "Group of 6" : t.champ ? "Champ" : ""].filter(Boolean).join(" · ")}</span></div>`;
     set("f-field", TW.field.map(t => frow(t, t.seed)).join(""));
     set("f-field-out", TW.first_out.map((t, i) => frow(t, "")).join(""));
   }
