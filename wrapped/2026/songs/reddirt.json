@@ -5,6 +5,12 @@
  "take": "5631dcb9-f67a-4715-9ff7-a5e860ff9675",
  "audio": "/assets/wrapped/2026/media/soundtrack-reddirt-d5.mp3",
  "bpm": 135.8,
+ "beatgrid": {
+  "t0": 0.8745,
+  "beat": 0.48012,
+  "bar": 4,
+  "source": "Suno audio analysis, cover span"
+ },
  "duration": 282.96,
  "order": [
   "cover",

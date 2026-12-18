@@ -46,7 +46,7 @@ const Sound = (() => {
 
   // ---- the recorded soundtrack (site/songs/<key>.json): the current take's decoded buffer, played from any offset, so card
   // changes inside a continuous stretch don't touch the audio and jump cuts get a short crossfade.
-  let buf = null, src = null, srcGain = null, t0 = 0, want = null;
+  let buf = null, bufUrl = null, src = null, srcGain = null, t0 = 0, want = null;
   const cache = {};  // url → decoded buffer (promise). Only the current take is kept: a decoded song is ~95 MB, too much to hold two on a phone
   const ensure = () => { if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); } };
   // iOS (Safari and every iOS browser, which all run WebKit): Web Audio is "ambient" and the ring/silent
@@ -82,10 +82,11 @@ const Sound = (() => {
     // make `url` the current take; resolves once it's decoded (a later load wins if two race)
     load(url) {
       ensure(); want = url;
+      if (bufUrl !== url) { buf = null; stopSong(0.04); }  // never play the last take while this one decodes
       Object.keys(cache).forEach(k => { if (k !== url) delete cache[k]; });
       cache[url] ||= fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
         .then(a => ctx.decodeAudioData(a)).catch(e => { console.warn('soundtrack:', e); return null; });
-      return cache[url].then(b => { if (want === url) buf = b; return b; });
+      return cache[url].then(b => { if (want === url) { buf = b; bufUrl = url; } return b; });
     },
     ready: () => !!buf,
     playing: () => !!src,

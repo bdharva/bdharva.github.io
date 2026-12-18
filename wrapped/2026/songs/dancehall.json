@@ -5,6 +5,12 @@
  "take": "d85a3bed-a139-4a9b-a5e9-03612b49370c",
  "audio": "/assets/wrapped/2026/media/soundtrack-dancehall-d5.mp3",
  "bpm": 135.8,
+ "beatgrid": {
+  "t0": 0.0,
+  "beat": 0.48145,
+  "bar": 4,
+  "source": "Suno audio analysis, cover span"
+ },
  "duration": 278.0,
  "order": [
   "cover",

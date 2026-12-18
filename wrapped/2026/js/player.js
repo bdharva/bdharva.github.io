@@ -152,6 +152,49 @@ function swirl(el, c, ms) {
   });
 }
 
+// ---- the cover's lead-in: while the intro plays, the year kicks on each beat, "Wrapped." dissolves to
+// "Rapped." and back every two bars, and app bubbles drift through the open side, clearing before card 2.
+// The beat grid is the take's own (Suno's beat analysis); time is the song's position, so it stays on the beat.
+const CALM = matchMedia('(prefers-reduced-motion: reduce)');
+// where the lead-in's bubbles sit in the open area (x, y as fractions of it, and relative size): spread, not stacked
+const SPOTS = [[.12, .06, .9], [.55, .02, .72], [.92, .16, 1], [.34, .3, 1.1], [.78, .44, .8], [.06, .56, .78], [.5, .62, 1], [.94, .74, .86], [.24, .9, .92], [.68, .96, .72]];
+function lead(el, c, ms) {
+  if (c.id !== 'cover') return;
+  const g = SONG?.beatgrid, on = P.playing && songOn() && g && !CALM.matches, dur = P.durs[P.idx];
+  const yr = el.querySelector('.hero'), pun = el.querySelector('.pun');
+  let w = el.querySelector('.drift');
+  if (!on) { if (yr) yr.style.transform = ''; pun?.classList.remove('rap'); if (w) w.hidden = true; return; }
+  const t = (span(c)?.from || 0) + ms / 1000, k = (t - g.t0) / g.beat;
+  const pulse = k < 0 ? 0 : Math.exp(-((k % 1) * g.beat * 1000) / 150);
+  if (yr) yr.style.transform = `scale(${(1 + 0.03 * pulse).toFixed(4)})`;
+  const rap = k >= 0 && Math.floor(k / g.bar / 2) % 2 === 1 && ms < dur - 1300;  // back to "Wrapped." before card 2
+  if (pun && rap !== pun.classList.contains('rap')) {
+    const em = x => (x.getBoundingClientRect().width / parseFloat(getComputedStyle(pun).fontSize)).toFixed(3) + 'em';
+    pun.style.setProperty('--ww', em(pun.querySelector('.pw i'))); pun.style.setProperty('--rw', em(pun.querySelector('.lo')));
+    pun.style.setProperty('--Rw', em(pun.querySelector('.up'))); pun.classList.toggle('rap', rap);
+  }
+  if (!w) {
+    const keys = [...new Set(P.cards.filter(x => x.gallery).flatMap(x => x.gallery))].filter(k => !proj(k).blur && proj(k).shot);
+    if (!keys.length) return;
+    w = document.createElement('div'); w.className = 'drift'; w.setAttribute('aria-hidden', 'true');
+    w.innerHTML = keys.slice(0, 10).map(k => `<img src="/assets/wrapped/2026/shots/${proj(k).shot}.jpg" alt="">`).join('');
+    el.prepend(w);
+  }
+  w.hidden = false;
+  const W = el.clientWidth, H = el.clientHeight, M = Math.min(W, H), wide = W > H * 1.1, ease = x => 1 - Math.pow(1 - x, 3);
+  const out = Math.min(1, Math.max(0, (ms - (dur - 1400)) / 1400)), o = out * out * out;
+  [...w.children].forEach((im, i) => {
+    const [u, v, f] = SPOTS[i % SPOTS.length], size = M * (wide ? 0.115 : 0.2) * f;
+    if (im.width !== Math.round(size)) im.width = im.height = Math.round(size);
+    const k2 = ease(Math.min(1, Math.max(0, (ms - 400 - i * 260) / 900)));  // in one by one
+    const cx = wide ? W * (0.58 + 0.34 * u) : W * (0.1 + 0.8 * u), cy = wide ? H * (0.14 + 0.72 * v) : H * (0.54 + 0.32 * v);
+    const ang = ms / 1000 * (0.35 + 0.08 * i) + i * 2.1, r = M * 0.022;
+    const x = cx + Math.cos(ang) * r * 1.4 + o * (wide ? W * 0.5 : (u - 0.5) * W) - size / 2, y = cy + Math.sin(ang) * r + (wide ? 0 : o * H * 0.3) - size / 2;
+    im.style.opacity = (k2 * (1 - out)).toFixed(3);
+    im.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(k2 * (1 + 0.06 * pulse)).toFixed(3)})`;
+  });
+}
+
 // keep the recorded soundtrack where the deck is: play from this card's spot, unless it's already there
 function syncSong() {
   if (!songOn()) return;
@@ -214,7 +257,7 @@ function show(i, { silent = false, at = 0 } = {}) {
   [el, P.els[(P.idx + 1) % P.els.length]].forEach(e => e.querySelectorAll('video[preload=none]').forEach(v => { v.preload = 'auto'; v.load(); }));
   gallery(el, c.gallery ? Math.min(c.gallery.length - 1, stepAt(c, at, P.durs[P.idx])) : 0, true);
   prepSync(el, c);
-  swirl(el, c, at);
+  swirl(el, c, at); lead(el, c, at);
   grid(el, c, at);
   { const j = (P.idx + 1) % P.els.length, nx = P.els[j]; if (span(P.cards[j])?.grid && P.sync && !nx.querySelector('.vgrid')) buildGrid(nx)?.querySelectorAll('video').forEach(v => { v.preload = 'auto'; v.load(); }); }
   if (P.sync) runSync(el);
@@ -274,7 +317,7 @@ function tick(now) {
   if (seg) seg.style.setProperty('--played', P.playing ? P.elapsed / dur : 0);
   if (c.gallery) gallery(P.els[P.idx], stepAt(c, P.elapsed, dur));
   runSync(P.els[P.idx]);
-  swirl(P.els[P.idx], c, P.elapsed);
+  swirl(P.els[P.idx], c, P.elapsed); lead(P.els[P.idx], c, P.elapsed);
   grid(P.els[P.idx], c, P.elapsed);
   if (P.playing && P.elapsed >= dur) {
     if (P.idx < P.els.length - 1) show(P.idx + 1); else setPlaying(false);  // play stops at the end; only manual stepping wraps
@@ -285,7 +328,8 @@ function setPlaying(on) {
   P.playing = on;
   $('#play').innerHTML = icon(on ? 'pause' : 'play');
   $('#play').setAttribute('aria-label', on ? 'Pause' : 'Play');
-  if (on && P.idx === 0 && P.elapsed === 0) { /* cover: start straight into card 2 after its time */ }
+  if (on && !state.sound) toggleSound();  // Play means listen: it turns the soundtrack on
+  if (!on) lead(P.els[P.idx], P.cards[P.idx], P.elapsed);
   // starting play at the top of a card hands its reveals to the song
   if (on && !P.sync && P.elapsed < 300 && span(P.cards[P.idx])?.reveal) { prepSync(P.els[P.idx], P.cards[P.idx]); runSync(P.els[P.idx]); }
   if (SONG) syncSong();
@@ -453,6 +497,7 @@ async function setSong(k) {
   render();  // same card, new timing: the new take picks up at this card's spot in its own song
   if (state.sound) await Sound.song.load(SONG.audio);
   if (was) { P.playing = true; show(P.idx); setPlaying(true); }
+  else if (P.playing) syncSong();  // Play pressed while the take loaded: start it at the deck's spot
   flash(SONG.name);
 }
 document.addEventListener('click', e => {
@@ -467,7 +512,7 @@ Promise.all([fetch('data.json', { cache: 'no-store' }).then(r => r.json()),
   fetch('songs.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
     .then(L => (SONGS = L) ? getSong(Q.get('song') || PREF.get('song', L.default)) : null)]).then(([D, S]) => {
   P.D = D; CAT = D.catalog || {}; SONG = S; syncSongButton();
-  if (SONG && state.sound) Sound.song.load(SONG.audio);
+  if (SONG && state.sound) Sound.song.load(SONG.audio).then(syncSong);
   document.title = `${D.meta.year} ${TITLE ? TITLE + ' ' : ''}Wrapped`;
   $('#brand-year').textContent = D.meta.year;
   $('#notes-body').innerHTML = notes(D);

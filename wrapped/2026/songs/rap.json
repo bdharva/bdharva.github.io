@@ -5,6 +5,12 @@
  "take": "04324ed8-ee17-48ac-8bb7-a30e570b2575",
  "audio": "/assets/wrapped/2026/media/soundtrack-rap-d5.mp3",
  "bpm": 135.8,
+ "beatgrid": {
+  "t0": 0.1814,
+  "beat": 0.43564,
+  "bar": 4,
+  "source": "Suno audio analysis, cover span"
+ },
  "duration": 232.16,
  "order": [
   "cover",

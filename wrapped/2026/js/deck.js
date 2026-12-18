@@ -18,9 +18,8 @@ function deck(D) {
   out.push({ id: 'cover', title: `${Y} ${TITLE} Wrapped`, bg: '#0b0b0b', ink: '#fff', acc: '#1ec896', solo: true,
     copy: R(0, `<div class="label acc">Claude Code · Codex · Antigravity</div>`)
       + R(1, `<div class="hero xl mt12">${Y}</div>`)
-      + R(2, `<div class="h1 acc">${TITLE ? `${esc(TITLE)}<br>` : ''}Wrapped.</div>`)
-      + R(3, `<div class="body mt24" style="opacity:.82">Every prompt, token, and commit, Jan 1 through ${date(D.meta.through)}${D.meta.final ? '' : ' (and counting)'}.</div>`)
-      + R(4, `<div class="share-row mt32"><button class="btn solid" data-act="play">${icon('play')} Play the year</button></div>`),
+      + R(2, `<div class="h1 acc">${TITLE ? `${esc(TITLE)}<br>` : ''}<span class="sr">Wrapped.</span><span class="pun" aria-hidden="true"><span class="pw"><i>W</i></span><span class="pr"><i class="lo">r</i><i class="up">R</i></span>apped.</span></div>`)
+      + R(3, `<div class="body mt24" style="opacity:.82">Every prompt, token, and commit, Jan 1 through ${date(D.meta.through)}${D.meta.final ? '' : ' (and counting)'}.</div>`),
     foot: '' });
 
   // ---------------------------------------------------------------- the rewind
@@ -93,7 +92,7 @@ function deck(D) {
     const top3 = list => list.filter(([w]) => !onLeft.has(w.toLowerCase())).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const broke = SL ? top3([...(SL.reprimands || []), ...(SL.epithets || [])]) : [];
     const worked = SL ? top3([...SL.hype, ...(SL.praise || [])]) : [];
-    const qBroke = SL && SL.quotes.find(x => x.tag === 'walnut'), qWorked = SL && (SL.hype_quotes || []).find(x => /grip it and rip it big dog/i.test(x.text));
+    const qBroke = SL && SL.quotes.find(x => x.tag === 'idiot'), qWorked = SL && (SL.hype_quotes || []).find(x => /grip it and rip it big dog/i.test(x.text));
     const mini = (label, list, x) => `<div class="minirow"><span class="label">${label}</span><div class="chips">${list.map(([w, n]) => `<span class="chip">${esc(bleep(w))}<small>×${n}</small></span>`).join('')}</div>${x ? `<div class="quote" style="--qpx:17px">“${bleep(esc(x.text))}”<div class="foot">${date(x.date)}${x.project ? ' · ' + showName(x.project) : ''}</div></div>` : ''}</div>`;
     out.push({ id: 'repeat', title: 'On repeat', bg: '#ffd23f', ink: '#1c1500',
       copy: R(0, `<div class="label">Your most-played prompts</div>`) + R(1, `<div class="h1 mt12">On repeat.</div>`)

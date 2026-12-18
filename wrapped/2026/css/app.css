@@ -110,6 +110,20 @@ svg { display: block; overflow: visible; }
 .songmenu button[aria-checked="true"]::before { content: '♪ '; }
 .songmenu button[aria-checked="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
 .songpick:hover { opacity: 1; background: color-mix(in srgb, currentColor 18%, transparent); }
+.drift { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.drift img { position: absolute; left: 0; top: 0; border-radius: 50%; object-fit: cover; opacity: 0; border: 2px solid color-mix(in srgb, var(--acc, #1ec896) 70%, transparent); will-change: transform, opacity; }
+.card .copy { position: relative; z-index: 1; }
+.card .hero { transform-origin: 0 85%; }
+/* the cover's pun: the W dissolves in place as the r becomes an R ("Wrapped." / "Rapped.") */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pun { white-space: nowrap; }
+.pun .pw, .pun .pr { display: inline-block; position: relative; vertical-align: bottom; transition: width 1s cubic-bezier(0.22,1,0.36,1); }
+.pun .pw { overflow: hidden; width: var(--ww, auto); }
+.pun i { font-style: normal; display: inline-block; transition: opacity 1s ease, filter 1s ease; }
+.pun .pr { width: var(--rw, auto); } .pun .pr i { position: absolute; left: 0; bottom: 0; } .pun .pr .lo { position: relative; }
+.pun .up { opacity: 0; filter: blur(.06em); }
+.pun.rap .pw { width: 0; } .pun.rap .pw i { opacity: 0; filter: blur(.08em); }
+.pun.rap .pr { width: var(--Rw); } .pun.rap .lo { opacity: 0; filter: blur(.06em); } .pun.rap .up { opacity: 1; filter: none; }
 .swirl { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
 .swirl img { position: absolute; left: 0; top: 0; border-radius: 50%; object-fit: cover; opacity: 0; will-change: transform, opacity;
   border: 3px solid color-mix(in srgb, var(--acc, #fff) 80%, transparent); box-shadow: 0 12px 34px rgba(0,0,0,.45); }

@@ -5,6 +5,12 @@
  "take": "64e8d740-f8a8-4293-823f-3765435fba51",
  "audio": "/assets/wrapped/2026/media/soundtrack-banjo-d5.mp3",
  "bpm": 109,
+ "beatgrid": {
+  "t0": 0.939,
+  "beat": 0.55319,
+  "bar": 4,
+  "source": "Suno audio analysis, cover span"
+ },
  "duration": 257.04,
  "order": [
   "cover",
