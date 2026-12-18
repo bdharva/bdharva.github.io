@@ -1,0 +1,381 @@
+{
+ "key": "reddirt",
+ "name": "Red Dirt",
+ "style": "Classic red dirt country, honky-tonk shuffle",
+ "take": "5631dcb9-f67a-4715-9ff7-a5e860ff9675",
+ "audio": "/assets/wrapped/2026/media/soundtrack-reddirt-d5.mp3",
+ "bpm": 135.8,
+ "duration": 282.96,
+ "order": [
+  "cover",
+  "rewind",
+  "days",
+  "prompts",
+  "origin",
+  "repeat",
+  "projects",
+  "tulpa",
+  "launches",
+  "shipped",
+  "built",
+  "writers-room",
+  "spend",
+  "outro"
+ ],
+ "cards": {
+  "cover": {
+   "id": "cover",
+   "from": 0.0,
+   "to": 18.159,
+   "bars": 9
+  },
+  "rewind": {
+   "id": "rewind",
+   "from": 18.159,
+   "to": 58.483,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 1923
+    },
+    {
+     "r": 4,
+     "at": 1923
+    },
+    {
+     "r": 3,
+     "at": 7213
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 2,
+     "at": 23085
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 3,
+     "at": 23085
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 4,
+     "at": 30767
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 5,
+     "at": 30767
+    }
+   ],
+   "bars": 21
+  },
+  "days": {
+   "id": "days",
+   "from": 58.483,
+   "to": 66.144,
+   "reveal": [
+    {
+     "r": 4,
+     "at": 0
+    },
+    {
+     "r": 5,
+     "at": 0
+    },
+    {
+     "r": 1,
+     "at": 4310
+    },
+    {
+     "r": 2,
+     "at": 4310
+    },
+    {
+     "r": 3,
+     "at": 4310
+    }
+   ],
+   "bars": 4
+  },
+  "prompts": {
+   "id": "prompts",
+   "from": 66.144,
+   "to": 73.79,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 2,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "at": 0
+    },
+    {
+     "r": 4,
+     "at": 3346
+    },
+    {
+     "r": 5,
+     "at": 3346
+    }
+   ],
+   "bars": 4
+  },
+  "origin": {
+   "id": "origin",
+   "from": 73.79,
+   "to": 83.352,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "at": 0
+    },
+    {
+     "r": 4,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 1,
+     "at": 3345
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 2,
+     "at": 3345
+    }
+   ],
+   "bars": 5
+  },
+  "repeat": {
+   "id": "repeat",
+   "from": 83.352,
+   "to": 90.953,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 1904
+    },
+    {
+     "r": 3,
+     "at": 1904
+    },
+    {
+     "r": 4,
+     "at": 4748
+    }
+   ],
+   "bars": 4
+  },
+  "projects": {
+   "id": "projects",
+   "from": 90.953,
+   "to": 100.484,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 2,
+     "at": 0
+    },
+    {
+     "r": 5,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "at": 1907
+    }
+   ],
+   "bars": 5
+  },
+  "tulpa": {
+   "id": "tulpa",
+   "from": 100.484,
+   "to": 111.889,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 5,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "at": 3321
+    },
+    {
+     "r": 2,
+     "at": 3321
+    }
+   ],
+   "bars": 6
+  },
+  "launches": {
+   "id": "launches",
+   "from": 111.889,
+   "to": 134.687,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 5701
+    },
+    {
+     "r": 0,
+     "at": 5701
+    },
+    {
+     "r": 4,
+     "at": 5701
+    },
+    {
+     "r": 2,
+     "at": 17578
+    },
+    {
+     "r": 3,
+     "at": 17578
+    }
+   ],
+   "bars": 12
+  },
+  "shipped": {
+   "id": "shipped",
+   "from": 134.687,
+   "to": 159.363,
+   "frames": [
+    "bar-crawler",
+    "bracket-buddy",
+    "map-room",
+    "cfb-analysis",
+    "pnp",
+    "personal-website"
+   ],
+   "steps": [
+    0,
+    3797,
+    7593,
+    11390,
+    15185,
+    18981
+   ],
+   "bars": 13
+  },
+  "built": {
+   "id": "built",
+   "from": 159.363,
+   "to": 174.643,
+   "frames": [
+    "jobsite-cnc",
+    "hawkeye",
+    "lerobot-work-cell",
+    "playbook-os",
+    "topo-match",
+    "build-burndown"
+   ],
+   "steps": [
+    0,
+    3794,
+    5692,
+    7595,
+    9516,
+    11438
+   ],
+   "bars": 8
+  },
+  "writers-room": {
+   "id": "writers-room",
+   "from": 174.643,
+   "to": 193.727,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 2,
+     "at": 2862
+    },
+    {
+     "r": 3,
+     "at": 6665
+    },
+    {
+     "r": 4,
+     "at": 10481
+    },
+    {
+     "r": 5,
+     "at": 14307
+    }
+   ],
+   "bars": 10
+  },
+  "spend": {
+   "id": "spend",
+   "from": 193.727,
+   "to": 228.06,
+   "reveal": [
+    {
+     "r": 1,
+     "hit": true,
+     "at": 20046
+    },
+    {
+     "r": 3,
+     "hit": true,
+     "at": 27680
+    },
+    {
+     "r": 2,
+     "at": 31486
+    }
+   ],
+   "grid": 18139,
+   "bars": 18
+  },
+  "outro": {
+   "id": "outro",
+   "from": 228.06,
+   "to": 282.96,
+   "reveal": [
+    {
+     "r": 2,
+     "at": 9038
+    },
+    {
+     "r": 1,
+     "at": 16171
+    },
+    {
+     "r": 3,
+     "at": 24245
+    },
+    {
+     "r": 4,
+     "at": 30439
+    }
+   ],
+   "swirl": 8088,
+   "bars": null
+  }
+ }
+}

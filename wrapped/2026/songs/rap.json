@@ -1,0 +1,381 @@
+{
+ "key": "rap",
+ "name": "Country Rap",
+ "style": "Southern country rap",
+ "take": "04324ed8-ee17-48ac-8bb7-a30e570b2575",
+ "audio": "/assets/wrapped/2026/media/soundtrack-rap-d5.mp3",
+ "bpm": 135.8,
+ "duration": 232.16,
+ "order": [
+  "cover",
+  "rewind",
+  "days",
+  "prompts",
+  "origin",
+  "repeat",
+  "projects",
+  "tulpa",
+  "launches",
+  "shipped",
+  "built",
+  "writers-room",
+  "spend",
+  "outro"
+ ],
+ "cards": {
+  "cover": {
+   "id": "cover",
+   "from": 0.0,
+   "to": 19.349,
+   "bars": 11
+  },
+  "rewind": {
+   "id": "rewind",
+   "from": 19.349,
+   "to": 40.276,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 2177
+    },
+    {
+     "r": 4,
+     "at": 2177
+    },
+    {
+     "r": 3,
+     "at": 7841
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 2,
+     "at": 14819
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 3,
+     "at": 14819
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 4,
+     "at": 18309
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 5,
+     "at": 18309
+    }
+   ],
+   "bars": 12
+  },
+  "days": {
+   "id": "days",
+   "from": 40.276,
+   "to": 48.997,
+   "reveal": [
+    {
+     "r": 4,
+     "at": 1744
+    },
+    {
+     "r": 5,
+     "at": 1744
+    },
+    {
+     "r": 1,
+     "at": 5231
+    },
+    {
+     "r": 2,
+     "at": 5231
+    },
+    {
+     "r": 3,
+     "at": 5231
+    }
+   ],
+   "bars": 5
+  },
+  "prompts": {
+   "id": "prompts",
+   "from": 48.997,
+   "to": 57.721,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 2,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "at": 0
+    },
+    {
+     "r": 4,
+     "at": 3054
+    },
+    {
+     "r": 5,
+     "at": 3054
+    }
+   ],
+   "bars": 5
+  },
+  "origin": {
+   "id": "origin",
+   "from": 57.721,
+   "to": 66.44,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "at": 0
+    },
+    {
+     "r": 4,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 1,
+     "at": 1744
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 2,
+     "at": 1744
+    }
+   ],
+   "bars": 5
+  },
+  "repeat": {
+   "id": "repeat",
+   "from": 66.44,
+   "to": 71.668,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "at": 0
+    },
+    {
+     "r": 4,
+     "at": 2614
+    }
+   ],
+   "bars": 3
+  },
+  "projects": {
+   "id": "projects",
+   "from": 71.668,
+   "to": 80.378,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 2,
+     "at": 0
+    },
+    {
+     "r": 5,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "at": 1742
+    }
+   ],
+   "bars": 5
+  },
+  "tulpa": {
+   "id": "tulpa",
+   "from": 80.378,
+   "to": 90.829,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 5,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "at": 3049
+    },
+    {
+     "r": 2,
+     "at": 3049
+    }
+   ],
+   "bars": 6
+  },
+  "launches": {
+   "id": "launches",
+   "from": 90.829,
+   "to": 99.529,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 2611
+    },
+    {
+     "r": 0,
+     "at": 2611
+    },
+    {
+     "r": 4,
+     "at": 2611
+    },
+    {
+     "r": 2,
+     "at": 6091
+    },
+    {
+     "r": 3,
+     "at": 6091
+    }
+   ],
+   "bars": 5
+  },
+  "shipped": {
+   "id": "shipped",
+   "from": 99.529,
+   "to": 118.582,
+   "frames": [
+    "bar-crawler",
+    "bracket-buddy",
+    "map-room",
+    "cfb-analysis",
+    "pnp",
+    "personal-website"
+   ],
+   "steps": [
+    0,
+    3475,
+    6948,
+    10410,
+    13866,
+    17326
+   ],
+   "bars": 11
+  },
+  "built": {
+   "id": "built",
+   "from": 118.582,
+   "to": 134.107,
+   "frames": [
+    "jobsite-cnc",
+    "hawkeye",
+    "lerobot-work-cell",
+    "playbook-os",
+    "topo-match",
+    "build-burndown"
+   ],
+   "steps": [
+    0,
+    3452,
+    5178,
+    6905,
+    8634,
+    10362
+   ],
+   "bars": 9
+  },
+  "writers-room": {
+   "id": "writers-room",
+   "from": 134.107,
+   "to": 151.277,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 2,
+     "at": 3438
+    },
+    {
+     "r": 3,
+     "at": 6874
+    },
+    {
+     "r": 4,
+     "at": 10305
+    },
+    {
+     "r": 5,
+     "at": 13737
+    }
+   ],
+   "bars": 10
+  },
+  "spend": {
+   "id": "spend",
+   "from": 151.277,
+   "to": 182.22,
+   "reveal": [
+    {
+     "r": 1,
+     "hit": true,
+     "at": 17199
+    },
+    {
+     "r": 3,
+     "hit": true,
+     "at": 23644
+    },
+    {
+     "r": 2,
+     "at": 27082
+    }
+   ],
+   "grid": 15479,
+   "bars": 18
+  },
+  "outro": {
+   "id": "outro",
+   "from": 182.22,
+   "to": 232.16,
+   "reveal": [
+    {
+     "r": 2,
+     "at": 6433
+    },
+    {
+     "r": 1,
+     "at": 13300
+    },
+    {
+     "r": 3,
+     "at": 19736
+    },
+    {
+     "r": 4,
+     "at": 24884
+    }
+   ],
+   "swirl": 5575,
+   "bars": null
+  }
+ }
+}

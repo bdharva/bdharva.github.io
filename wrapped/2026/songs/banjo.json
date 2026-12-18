@@ -1,0 +1,381 @@
+{
+ "key": "banjo",
+ "name": "Banjo",
+ "style": "Old-time Appalachian string band, clawhammer banjo",
+ "take": "64e8d740-f8a8-4293-823f-3765435fba51",
+ "audio": "/assets/wrapped/2026/media/soundtrack-banjo-d5.mp3",
+ "bpm": 109,
+ "duration": 257.04,
+ "order": [
+  "cover",
+  "rewind",
+  "days",
+  "prompts",
+  "origin",
+  "repeat",
+  "projects",
+  "tulpa",
+  "launches",
+  "shipped",
+  "built",
+  "writers-room",
+  "spend",
+  "outro"
+ ],
+ "cards": {
+  "cover": {
+   "id": "cover",
+   "from": 0.0,
+   "to": 28.599,
+   "bars": 12
+  },
+  "rewind": {
+   "id": "rewind",
+   "from": 28.599,
+   "to": 48.425,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 553
+    },
+    {
+     "r": 4,
+     "at": 553
+    },
+    {
+     "r": 3,
+     "at": 3320
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 2,
+     "at": 12155
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 3,
+     "at": 12155
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 4,
+     "at": 16543
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 5,
+     "at": 16543
+    }
+   ],
+   "bars": 9
+  },
+  "days": {
+   "id": "days",
+   "from": 48.425,
+   "to": 57.25,
+   "reveal": [
+    {
+     "r": 4,
+     "at": 3317
+    },
+    {
+     "r": 5,
+     "at": 3317
+    },
+    {
+     "r": 1,
+     "at": 5522
+    },
+    {
+     "r": 2,
+     "at": 5522
+    },
+    {
+     "r": 3,
+     "at": 5522
+    }
+   ],
+   "bars": 4
+  },
+  "prompts": {
+   "id": "prompts",
+   "from": 57.25,
+   "to": 66.058,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 3854
+    },
+    {
+     "r": 2,
+     "at": 3854
+    },
+    {
+     "r": 3,
+     "at": 3854
+    },
+    {
+     "r": 4,
+     "at": 5505
+    },
+    {
+     "r": 5,
+     "at": 5505
+    }
+   ],
+   "bars": 4
+  },
+  "origin": {
+   "id": "origin",
+   "from": 66.058,
+   "to": 77.0,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 1097
+    },
+    {
+     "r": 3,
+     "at": 1097
+    },
+    {
+     "r": 4,
+     "at": 1097
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 1,
+     "at": 5473
+    },
+    {
+     "r": 3,
+     "q": "li",
+     "n": 2,
+     "at": 5473
+    }
+   ],
+   "bars": 5
+  },
+  "repeat": {
+   "id": "repeat",
+   "from": 77.0,
+   "to": 85.756,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 2716
+    },
+    {
+     "r": 3,
+     "at": 2716
+    },
+    {
+     "r": 4,
+     "at": 6538
+    }
+   ],
+   "bars": 4
+  },
+  "projects": {
+   "id": "projects",
+   "from": 85.756,
+   "to": 92.334,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 2,
+     "at": 0
+    },
+    {
+     "r": 5,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "at": 3304
+    }
+   ],
+   "bars": 3
+  },
+  "tulpa": {
+   "id": "tulpa",
+   "from": 92.334,
+   "to": 101.062,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 5,
+     "at": 0
+    },
+    {
+     "r": 3,
+     "at": 2180
+    },
+    {
+     "r": 2,
+     "at": 2180
+    }
+   ],
+   "bars": 4
+  },
+  "launches": {
+   "id": "launches",
+   "from": 101.062,
+   "to": 111.967,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 0,
+     "at": 0
+    },
+    {
+     "r": 4,
+     "at": 0
+    },
+    {
+     "r": 2,
+     "at": 2183
+    },
+    {
+     "r": 3,
+     "at": 2183
+    }
+   ],
+   "bars": 5
+  },
+  "shipped": {
+   "id": "shipped",
+   "from": 111.967,
+   "to": 137.2,
+   "frames": [
+    "bar-crawler",
+    "bracket-buddy",
+    "map-room",
+    "cfb-analysis",
+    "pnp",
+    "personal-website"
+   ],
+   "steps": [
+    0,
+    4329,
+    8650,
+    12975,
+    17302,
+    21627
+   ],
+   "bars": 12
+  },
+  "built": {
+   "id": "built",
+   "from": 137.2,
+   "to": 150.993,
+   "frames": [
+    "jobsite-cnc",
+    "hawkeye",
+    "lerobot-work-cell",
+    "playbook-os",
+    "topo-match",
+    "build-burndown"
+   ],
+   "steps": [
+    0,
+    3968,
+    6129,
+    7747,
+    9371,
+    11028
+   ],
+   "bars": 6
+  },
+  "writers-room": {
+   "id": "writers-room",
+   "from": 150.993,
+   "to": 164.224,
+   "reveal": [
+    {
+     "r": 1,
+     "at": 0
+    },
+    {
+     "r": 2,
+     "at": 2212
+    },
+    {
+     "r": 3,
+     "at": 3868
+    },
+    {
+     "r": 4,
+     "at": 6074
+    },
+    {
+     "r": 5,
+     "at": 8276
+    }
+   ],
+   "bars": 6
+  },
+  "spend": {
+   "id": "spend",
+   "from": 164.224,
+   "to": 208.159,
+   "reveal": [
+    {
+     "r": 1,
+     "hit": true,
+     "at": 25847
+    },
+    {
+     "r": 3,
+     "hit": true,
+     "at": 34621
+    },
+    {
+     "r": 2,
+     "at": 38999
+    }
+   ],
+   "grid": 23640,
+   "bars": 20
+  },
+  "outro": {
+   "id": "outro",
+   "from": 208.159,
+   "to": 257.04,
+   "reveal": [
+    {
+     "r": 2,
+     "at": 3840
+    },
+    {
+     "r": 1,
+     "at": 8776
+    },
+    {
+     "r": 3,
+     "at": 16995
+    },
+    {
+     "r": 4,
+     "at": 33990
+    }
+   ],
+   "swirl": 3840,
+   "bars": null
+  }
+ }
+}
