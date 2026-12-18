@@ -352,6 +352,7 @@ let down = null, holdTimer = 0;
 const interactive = e => e.target.closest('a, button, video, [data-zoom], .thumbs, table, input, select');
 stage.addEventListener('pointerdown', e => {
   if (interactive(e) || e.button > 0) return;
+  const m = $('#songmenu'); if (m && !m.hidden) return songMenu(false);  // a tap that closes the take menu only closes it
   down = { x: e.clientX, y: e.clientY, t: performance.now() };
   holdTimer = setTimeout(() => { P.held = true; document.body.classList.add('held'); }, 260);
 });
