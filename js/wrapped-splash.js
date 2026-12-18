@@ -90,7 +90,7 @@
     + '<div class="wsp-copy"><div class="wsp-label">bdharva · 2026</div>'
     + '<h1 class="wsp-title" aria-label="AI Psychosis Wrapped">AI Psychosis<br><span class="wsp-word" aria-hidden="true">'
     + '<span class="wsp-w"><i>W</i></span><span class="wsp-r"><i class="lo">r</i><i class="up">R</i></span>apped.</span></h1>'
-    + '<p class="wsp-body">A year of coding with AI agents, set to four AI-generated versions of one song.</p>'
+    + '<p class="wsp-body">A year of AI coding, set to an AI-generated country song, four ways.</p>'
     + '<div class="wsp-acts"><button class="wsp-btn go" type="button">' + gift + 'Open it</button><button class="wsp-btn skip" type="button">Not now</button></div></div>';
   var style = document.createElement('style'); style.textContent = css;
   document.head.appendChild(style);
