@@ -457,8 +457,8 @@ dialog.videos { max-width: min(1040px, 94vw); }
 @media (max-width: 600px) { .mvgrid { gap: 10px; } .mv figcaption { font-size: 13px; flex-wrap: wrap; gap: 2px 8px; } dialog.videos .dlg { padding: 20px 16px 20px; } }
 
 /* soundtrack: the take picker and mute share one pill */
-.audio { display: flex; align-items: center; gap: 2px; padding: 3px; margin-right: 6px; border-radius: 99px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
-.audio .songpick { background: none; padding: 6px 6px 6px 10px; }
+.audio { display: flex; align-items: center; gap: 2px; padding: 4px; margin-right: 6px; border-radius: 99px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.audio .songpick { display: inline-flex; align-items: center; height: 28px; background: none; padding: 0 10px 0 12px; }
 .audio .songpick:hover, .audio .songpick[aria-expanded="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
 .audio .ib { width: 28px; height: 28px; border-radius: 99px; }
 .audio .ib svg { width: 16px; height: 16px; }
