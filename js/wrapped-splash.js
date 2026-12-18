@@ -1,89 +1,91 @@
-/* The 2026 Wrapped splash on the home page: the page arrives gift-wrapped in green paper with a
-   ribbon, a bow and a tag. Opening the tag tears the paper away into /wrapped/2026/; "Not now"
-   tears it away onto the home page. Either way it is never shown to that visitor again, and it
-   stops for everyone after the season (UNTIL). Drawn by script over the page, so crawlers and
-   no-JS visitors see the plain home page. */
+/* The 2026 Wrapped splash on the home page, in the deck's own language: black, one mint accent,
+   app previews orbiting in circles (the deck's outro swirl), and the pun told in type: the W of
+   "Wrapped" lifts away so it reads "rapped". "Open it" draws the bubbles in and opens /wrapped/2026/;
+   "Not now" lifts the panel off the home page. Shown once per visitor, and to nobody after the
+   season (UNTIL). Drawn by script over the page, so crawlers and no-JS visitors see the home page. */
 (function () {
-  var KEY = 'wrappedSplash2026', UNTIL = '2027-02-01', HREF = '/wrapped/2026/';
+  var KEY = 'wrappedSplash2026', UNTIL = '2027-02-01', HREF = '/wrapped/2026/', SHOTS = '/assets/wrapped/2026/shots/';
+  var APPS = ['map-room', 'topo-match', 'bar-crawler', 'hawkeye', 'playbook-os', 'jobsite-cnc', 'bracket-buddy', 'pnp', 'cfb-analysis', 'personal-website'];
   try {
     if (localStorage.getItem(KEY) || new Date() >= new Date(UNTIL + 'T00:00:00')) return;
     if (/[?&]nosplash\b/.test(location.search)) return;
   } catch (e) { return; }
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
   var css = `
-  .wsp { position: fixed; inset: 0; z-index: 9999; overflow: hidden; font-family: 'DM Sans', system-ui, sans-serif; }
-  .wsp-half { position: absolute; top: -2vh; bottom: -2vh; width: 52%; background-color: #0e6b45;
-    background-image:
-      radial-gradient(circle at 25% 25%, rgba(255,255,255,.10) 0 9%, transparent 10%),
-      radial-gradient(circle at 75% 75%, rgba(255,255,255,.07) 0 6%, transparent 7%),
-      repeating-linear-gradient(45deg, rgba(0,0,0,.07) 0 14px, transparent 14px 28px),
-      linear-gradient(160deg, #13834f, #0b5a3a);
-    background-size: 64px 64px, 64px 64px, auto, 100% 100%; background-attachment: fixed;
-    transition: transform .9s cubic-bezier(.6,0,.3,1), opacity .9s; box-shadow: 0 0 60px rgba(0,0,0,.45); }
-  .wsp-l { left: 0; clip-path: polygon(0 0, 100% 0, 96% 6%, 100% 12%, 95% 19%, 99% 26%, 94% 33%, 100% 41%, 95% 48%, 99% 56%, 94% 63%, 100% 71%, 95% 78%, 99% 86%, 95% 93%, 100% 100%, 0 100%); }
-  .wsp-r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 5% 93%, 1% 86%, 5% 78%, 0 71%, 6% 63%, 1% 56%, 5% 48%, 0 41%, 6% 33%, 1% 26%, 5% 19%, 0 12%, 4% 6%); }
-  .wsp-band { position: absolute; background: linear-gradient(90deg, #e9c46a, #f4dc9a 45%, #d8ac43); box-shadow: 0 2px 10px rgba(0,0,0,.3); transition: transform .5s ease-in, opacity .5s; }
-  .wsp-v { left: calc(50% - 26px); width: 52px; top: 0; bottom: 0; background: linear-gradient(90deg, #d8ac43, #f4dc9a 50%, #d8ac43); }
-  .wsp-h { top: calc(38% - 26px); height: 52px; left: 0; right: 0; background: linear-gradient(180deg, #d8ac43, #f4dc9a 50%, #d8ac43); }
-  .wsp-bow { position: absolute; left: 50%; top: 38%; width: 190px; height: 120px; transform: translate(-50%, -50%); transition: transform .5s ease-in, opacity .4s; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
-  .wsp-tag { position: absolute; left: calc(50% + 30px); top: calc(38% + 34px); transform-origin: 18px 0; transform: rotate(-8deg);
-    animation: wsp-sway 3.2s ease-in-out infinite; transition: transform .5s ease-in, opacity .4s; }
-  .wsp-tag::before { content: ''; position: absolute; left: 17px; top: -34px; width: 2px; height: 40px; background: #f4dc9a; }
-  .wsp-card { position: relative; display: block; text-align: left; width: min(300px, 72vw); padding: 22px 22px 20px 44px; border: 0; cursor: pointer;
-    background: #fbf6e9; color: #14261d; border-radius: 6px 14px 14px 6px; box-shadow: 0 14px 34px rgba(0,0,0,.4);
-    clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%); padding-left: 54px; }
-  .wsp-card::after { content: ''; position: absolute; left: 14px; top: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: #0e6b45; box-shadow: inset 0 0 0 3px #f4dc9a; }
-  .wsp-to { font: 500 12px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: #5b6b62; }
-  .wsp-title { display: block; margin: 10px 0 2px; font-weight: 800; font-size: 26px; line-height: 1.05; letter-spacing: -.02em; }
-  .wsp-pun { display: block; font-size: 15px; color: #0e6b45; font-weight: 600; }
-  .wsp-go { display: inline-flex; gap: 6px; align-items: center; margin-top: 14px; font-weight: 700; font-size: 15px; }
-  .wsp-card:hover .wsp-go, .wsp-card:focus-visible .wsp-go { text-decoration: underline; }
-  .wsp-card:focus-visible { outline: 3px solid #f4dc9a; outline-offset: 4px; }
-  .wsp-skip { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(0,0,0,.28); color: #fff;
-    border: 1px solid rgba(255,255,255,.35); border-radius: 99px; padding: 9px 18px; font: 600 14px/1 'DM Sans', system-ui, sans-serif; cursor: pointer; transition: opacity .3s; }
-  .wsp-skip:hover { background: rgba(0,0,0,.4); }
-  @keyframes wsp-sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(-3deg); } }
-  .wsp.open .wsp-band, .wsp.open .wsp-bow, .wsp.open .wsp-tag, .wsp.open .wsp-skip { opacity: 0; }
-  .wsp.open .wsp-v { transform: translateY(-110%); } .wsp.open .wsp-h { transform: translateX(110%); }
-  .wsp.open .wsp-bow { transform: translate(-50%, -160%) rotate(-20deg); } .wsp.open .wsp-tag { transform: translateY(120%) rotate(25deg); animation: none; }
-  .wsp.open .wsp-l { transform: translateX(-105%) rotate(-4deg); transition-delay: .25s; } .wsp.open .wsp-r { transform: translateX(105%) rotate(4deg); transition-delay: .25s; }
-  .wsp.still * { transition: none !important; animation: none !important; } .wsp.still { transition: opacity .4s; } .wsp.still.open { opacity: 0; }
-  @media (max-width: 600px) { .wsp-tag { left: 50%; transform-origin: 50% 0; margin-left: -140px; } .wsp-tag::before { left: 50%; } .wsp-title { font-size: 23px; } .wsp-bow { width: 150px; height: 96px; } }`;
+  .wsp { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; background: #0b0b0b; color: #fff;
+    font-family: 'DM Sans', system-ui, sans-serif; transition: transform .9s ${EASE}, opacity .5s ease; }
+  .wsp-orbit { position: absolute; inset: 0; pointer-events: none; }
+  .wsp-b { position: absolute; left: 50%; top: 50%; border-radius: 50%; overflow: hidden; opacity: 0;
+    border: 2px solid rgba(30, 200, 150, .55); box-shadow: 0 12px 34px rgba(0,0,0,.5);
+    animation: wsp-in .9s ${EASE} forwards, wsp-spin var(--d) linear infinite; transition: transform .7s ${EASE}, opacity .5s ease; }
+  .wsp-b img { width: 100%; height: 100%; object-fit: cover; display: block; animation: wsp-unspin var(--d) linear infinite; }
+  @keyframes wsp-in { to { opacity: var(--o); } }
+  @keyframes wsp-spin { from { transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--r)); } to { transform: translate(-50%, -50%) rotate(calc(var(--a) + 360deg)) translateX(var(--r)); } }
+  @keyframes wsp-unspin { from { transform: rotate(calc(-1 * var(--a))); } to { transform: rotate(calc(-1 * var(--a) - 360deg)); } }
+  .wsp-veil { position: absolute; inset: 0; background: radial-gradient(closest-side, rgba(11,11,11,.92) 35%, rgba(11,11,11,0) 100%); pointer-events: none; }
+  .wsp-copy { position: relative; text-align: center; padding: 0 24px; opacity: 0; transform: translateY(12px); animation: wsp-up .8s ${EASE} .25s forwards; }
+  @keyframes wsp-up { to { opacity: 1; transform: none; } }
+  .wsp-label { font: 500 12px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: rgb(30, 200, 150); }
+  .wsp-title { margin: 18px 0 14px; font-weight: 800; font-size: clamp(52px, 8.4vw, 112px); line-height: .95; letter-spacing: -.035em; }
+  .wsp-title .w { display: inline-block; color: rgb(30, 200, 150); }
+  .wsp-title .rap { display: inline-block; }
+  .wsp.pun .w { animation: wsp-w 3.6s ${EASE} 1.4s infinite; }
+  @keyframes wsp-w { 0%, 12% { transform: none; opacity: 1; max-width: 1em; } 22%, 62% { transform: translateY(-.5em) rotate(-8deg); opacity: 0; max-width: 0; }
+    74%, 100% { transform: none; opacity: 1; max-width: 1em; } }
+  .wsp-title .w { overflow: visible; max-width: 1em; vertical-align: bottom; }
+  .wsp-sub { margin: 0 auto; max-width: 30em; font-size: clamp(15px, 1.6vw, 19px); line-height: 1.45; color: rgba(255,255,255,.7); }
+  .wsp-acts { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .wsp-btn { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 99px; font: 600 15px/1 'DM Sans', system-ui, sans-serif;
+    cursor: pointer; border: 1px solid rgba(255,255,255,.22); background: transparent; color: #fff; transition: background .2s ease, transform .2s ${EASE}; }
+  .wsp-btn:hover { background: rgba(255,255,255,.08); }
+  .wsp-btn.go { background: rgb(30, 200, 150); border-color: transparent; color: #0b0b0b; }
+  .wsp-btn.go:hover { background: rgb(50, 220, 170); transform: translateY(-1px); }
+  .wsp-btn:focus-visible { outline: 2px solid rgb(30, 200, 150); outline-offset: 3px; }
+  .wsp-btn svg { width: 16px; height: 16px; }
+  .wsp.lift { transform: translateY(-100%); }
+  .wsp.open .wsp-b { transform: translate(-50%, -50%) scale(.2) !important; opacity: 0 !important; animation: none; }
+  .wsp.open .wsp-copy { opacity: 0; transform: scale(.96); transition: opacity .4s ease, transform .6s ${EASE}; animation: none; }
+  .wsp.still, .wsp.still * { animation: none !important; } .wsp.still .wsp-copy { opacity: 1; transform: none; } .wsp.still .wsp-b { opacity: var(--o); transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--r)); }
+  .wsp.still.lift, .wsp.still.open { transform: none; opacity: 0; }`;
 
-  var bow = '<svg class="wsp-bow" viewBox="0 0 190 120" aria-hidden="true"><defs><linearGradient id="wspg" x1="0" x2="1"><stop offset="0" stop-color="#d8ac43"/><stop offset=".5" stop-color="#f6e0a4"/><stop offset="1" stop-color="#c99a35"/></linearGradient></defs>'
-    + '<path d="M95 60 C60 10 10 15 18 52 C24 82 70 74 95 60Z" fill="url(#wspg)"/><path d="M95 60 C130 10 180 15 172 52 C166 82 120 74 95 60Z" fill="url(#wspg)"/>'
-    + '<path d="M90 64 L62 116 L78 110 L86 120 L96 66Z" fill="#d8ac43"/><path d="M100 64 L128 116 L112 110 L104 120 L94 66Z" fill="#c99a35"/>'
-    + '<path d="M40 40 C55 45 75 55 92 60" stroke="#b8872a" stroke-width="2" fill="none" opacity=".5"/><path d="M150 40 C135 45 115 55 98 60" stroke="#b8872a" stroke-width="2" fill="none" opacity=".5"/>'
-    + '<ellipse cx="95" cy="60" rx="17" ry="15" fill="#e7bf5e"/></svg>';
+  var n = APPS.length, R = Math.min(innerWidth, innerHeight) * (innerWidth < 600 ? .5 : .42);
+  var bubbles = APPS.map(function (k, i) {
+    var size = Math.round((innerWidth < 600 ? 54 : 84) + (i % 3) * (innerWidth < 600 ? 10 : 18));
+    var r = Math.round(R * (i % 2 ? 1.08 : .86)), a = Math.round(i * 360 / n), d = (i % 2 ? 70 : 90) + 's', o = (i % 3 ? .55 : .85);
+    return '<div class="wsp-b" style="width:' + size + 'px;height:' + size + 'px;--r:' + r + 'px;--a:' + a + 'deg;--d:' + d + ';--o:' + o + ';animation-delay:' + (i * 60) + 'ms, 0s">'
+      + '<img src="' + SHOTS + k + '-v.jpg" alt="" loading="eager"></div>';
+  }).join('');
+  var gift = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>';
 
   var el = document.createElement('div');
-  el.className = 'wsp' + (still ? ' still' : '');
-  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'AI Psychosis Wrapped 2026');
-  el.innerHTML = '<div class="wsp-half wsp-l"></div><div class="wsp-half wsp-r"></div><div class="wsp-band wsp-v"></div><div class="wsp-band wsp-h"></div>' + bow
-    + '<div class="wsp-tag"><button class="wsp-card" type="button"><span class="wsp-to">To: you · From: Ben</span>'
-    + '<span class="wsp-title">AI Psychosis Wrapped 2026</span><span class="wsp-pun">…and rapped. And sung, four ways.</span>'
-    + '<span class="wsp-go">Open it <span aria-hidden="true">→</span></span></button></div>'
-    + '<button class="wsp-skip" type="button">Not now</button>';
+  el.className = 'wsp' + (still ? ' still' : ' pun');
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'wsp-t');
+  el.innerHTML = '<div class="wsp-orbit">' + bubbles + '</div><div class="wsp-veil"></div>'
+    + '<div class="wsp-copy"><div class="wsp-label">bdharva · 2026</div>'
+    + '<h1 class="wsp-title" id="wsp-t" aria-label="AI Psychosis Wrapped">AI Psychosis<br><span class="w">W</span><span class="rap">rapped</span></h1>'
+    + '<p class="wsp-sub">A year of coding with AI agents, set to one song, sung four ways.</p>'
+    + '<div class="wsp-acts"><button class="wsp-btn go" type="button">' + gift + 'Open it</button><button class="wsp-btn skip" type="button">Not now</button></div></div>';
   var style = document.createElement('style'); style.textContent = css;
   document.head.appendChild(style);
   var mount = function () {
     document.body.appendChild(el); document.documentElement.style.overflow = 'hidden';
-    el.querySelector('.wsp-card').focus({ preventScroll: true });
+    el.querySelector('.go').focus({ preventScroll: true });
   };
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 
   var done = false;
-  function unwrap(go) {
+  function close(go) {
     if (done) return; done = true;
     try { localStorage.setItem(KEY, go ? 'opened' : 'dismissed'); } catch (e) {}
-    el.classList.add('open');
+    el.classList.add(go ? 'open' : 'lift');
     setTimeout(function () {
       if (go) { location.href = HREF; return; }
       el.remove(); style.remove(); document.documentElement.style.overflow = '';
-    }, still ? 420 : 1250);
+    }, still ? 450 : go ? 650 : 900);
   }
-  el.querySelector('.wsp-card').addEventListener('click', function () { unwrap(true); });
-  el.querySelector('.wsp-skip').addEventListener('click', function () { unwrap(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') unwrap(false); });
+  el.querySelector('.go').addEventListener('click', function () { close(true); });
+  el.querySelector('.skip').addEventListener('click', function () { close(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(false); });
 })();
