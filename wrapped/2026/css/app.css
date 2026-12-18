@@ -473,5 +473,7 @@ dialog.videos { max-width: min(1040px, 94vw); }
 /* soundtrack: the take picker and mute share one pill */
 .audio { position: relative; display: flex; align-items: stretch; gap: 5px; padding: 4px; border-radius: 99px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
 .audio .songpick { align-self: stretch; display: inline-flex; align-items: center; height: auto; background: none; padding: 0 14px 0 12px; }
+.audio .songpick::after { content: ''; width: .42em; height: .42em; margin: .3em 0 0 .7em; border-left: 1.6px solid; border-top: 1.6px solid; transform: rotate(45deg); opacity: .7; transition: transform .2s cubic-bezier(0.22,1,0.36,1); }  /* a caret: it opens a list (upward) */
+.audio .songpick[aria-expanded="true"]::after { transform: translateY(-.25em) rotate(225deg); }
 .audio .songmenu { top: auto; bottom: calc(100% + 8px); }  /* it sits in the bottom bar now, so it opens upward */
 .audio .songpick:hover, .audio .songpick[aria-expanded="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
