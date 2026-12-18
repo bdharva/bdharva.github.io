@@ -49,7 +49,7 @@
   .wsp.open .wsp-bow { transform: translate(-50%, -160%) rotate(-20deg); } .wsp.open .wsp-tag { transform: translateY(120%) rotate(25deg); animation: none; }
   .wsp.open .wsp-l { transform: translateX(-105%) rotate(-4deg); transition-delay: .25s; } .wsp.open .wsp-r { transform: translateX(105%) rotate(4deg); transition-delay: .25s; }
   .wsp.still * { transition: none !important; animation: none !important; } .wsp.still { transition: opacity .4s; } .wsp.still.open { opacity: 0; }
-  @media (max-width: 600px) { .wsp-tag { left: 50%; transform-origin: 18px 0; margin-left: -150px; } .wsp-title { font-size: 23px; } .wsp-bow { width: 150px; height: 96px; } }`;
+  @media (max-width: 600px) { .wsp-tag { left: 50%; transform-origin: 50% 0; margin-left: -140px; } .wsp-tag::before { left: 50%; } .wsp-title { font-size: 23px; } .wsp-bow { width: 150px; height: 96px; } }`;
 
   var bow = '<svg class="wsp-bow" viewBox="0 0 190 120" aria-hidden="true"><defs><linearGradient id="wspg" x1="0" x2="1"><stop offset="0" stop-color="#d8ac43"/><stop offset=".5" stop-color="#f6e0a4"/><stop offset="1" stop-color="#c99a35"/></linearGradient></defs>'
     + '<path d="M95 60 C60 10 10 15 18 52 C24 82 70 74 95 60Z" fill="url(#wspg)"/><path d="M95 60 C130 10 180 15 172 52 C166 82 120 74 95 60Z" fill="url(#wspg)"/>'
