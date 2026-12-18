@@ -21,7 +21,7 @@ const PREF = {
 };
 const state = {
   clean: Q.has('clean'),  // the clean version is a URL option now (?clean); the header toggle is gone
-  theme: Q.get('theme') || PREF.get('theme', matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'),
+  theme: 'dark',  // one look: the dark base and each card's own color (the light theme is retired)
   sound: !EXPORT && PREF.get('sound', false),
 };
 document.documentElement.dataset.theme = state.theme;

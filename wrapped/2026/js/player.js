@@ -383,7 +383,6 @@ addEventListener('keydown', e => {
   else if (k === ' ') { e.preventDefault(); setPlaying(!P.playing); }
   else if (k === 'Home') show(0);
   else if (k === 'End') show(P.els.length - 1);
-  else if (k === 't') toggleTheme();
 });
 
 document.addEventListener('click', e => {
@@ -397,7 +396,7 @@ document.addEventListener('click', e => {
     play: () => { if (P.idx === 0 && !SONG) show(1); setPlaying(true); },
     replay: () => { show(0); setPlaying(false); },
     prev: () => go(-1), next: () => go(1), toggle: () => setPlaying(!P.playing),
-    theme: toggleTheme, song: () => songMenu(),
+    song: () => songMenu(),
     notes: () => $('#notes').showModal(), videos: openVideos,
     close: () => t.closest('dialog').close(),
   })[t.dataset.act]?.();
@@ -412,11 +411,6 @@ $('#zoom').addEventListener('close', () => { $('#zoom .zbody').innerHTML = ''; }
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 
 // ---- theme, clean, sound
-function toggleTheme() {
-  state.theme = isLight() ? 'dark' : 'light'; PREF.set('theme', state.theme);
-  document.documentElement.dataset.theme = state.theme;
-  syncButtons(); render();
-}
 function toggleSound() {
   state.sound = !state.sound; PREF.set('sound', state.sound); syncButtons();
   if (SONG) { if (state.sound) Sound.song.load(SONG.audio).then(syncSong); else Sound.song.stop(); }
@@ -424,8 +418,6 @@ function toggleSound() {
 }
 function syncButtons() {
   $('#play').innerHTML = icon(P.playing ? 'pause' : 'play');
-  $('[data-act="theme"]').innerHTML = icon(isLight() ? 'moon' : 'sun');
-  $('[data-act="theme"]').setAttribute('aria-label', isLight() ? 'Dark theme' : 'Light theme');
 }
 
 function flash(t) { const f = $('#flash'); f.textContent = t; f.classList.add('show'); setTimeout(() => f.classList.remove('show'), 1400); }

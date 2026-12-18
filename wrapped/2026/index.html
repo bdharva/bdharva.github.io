@@ -20,21 +20,19 @@ layout: null
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..1000&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=46ecbc51">
+<link rel="stylesheet" href="css/app.css?v=c87a1625">
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><span class="full">AI Psychosis Wrapped</span><span class="yr" id="brand-year"></span><a class="by" href="https://bdharva.com" target="_blank" rel="noopener">bdharva.com</a></div>
   <span class="spacer"></span>
   <div class="icons">
-    <div class="audio"><button class="songpick" data-act="song" hidden aria-label="Switch soundtrack style"></button></div>
-    <button class="ib" data-act="theme" aria-label="Theme" title="Light / dark"></button>
     <button class="ib opt" data-act="notes" aria-label="Notes" title="How this was counted"></button>
   </div>
 </header>
 <main class="stage" id="stage"><div id="cards"></div></main>
 <footer class="transport">
-  <button class="play" id="play" data-act="toggle" aria-label="Play"></button>
+  <div class="audio"><button class="play" id="play" data-act="toggle" aria-label="Play"></button><button class="songpick" data-act="song" hidden aria-label="Switch soundtrack style"></button></div>
   <button class="ib ctl" data-act="prev" aria-label="Previous"></button>
   <button class="ib ctl" data-act="next" aria-label="Next"></button>
   <div class="now"><small id="now-n"></small><span id="now-title"></span></div>
@@ -46,12 +44,12 @@ layout: null
 <dialog id="notes"><div class="dlg"><button class="ib close" data-act="close" aria-label="Close"></button><div class="label" style="color:var(--mint-ink)">Liner notes</div><h2>How this was counted</h2><div id="notes-body"></div></div></dialog>
 <dialog id="videos" class="videos"><div class="dlg"><button class="ib close" data-act="close" aria-label="Close"></button><div class="label" style="color:var(--mint-ink)">Coming soon</div><h2>Four takes, four music videos</h2><div class="mvgrid" id="mvgrid"></div></div></dialog>
 <dialog id="zoom" class="zoom"><button class="ib close" data-act="close" aria-label="Close" style="color:#fff;z-index:2"></button><div class="zbody"></div></dialog>
-<script src="js/core.js?v=ba2812f7"></script>
+<script src="js/core.js?v=d1a382db"></script>
 <script src="js/charts.js?v=7d6be16c"></script>
 <script src="js/sound.js?v=51a750a1"></script>
 <script src="js/posts.js?v=6979c371"></script>
 <script src="js/deck.js?v=e786f6c6"></script>
 <script src="js/notes.js?v=b770406f"></script>
-<script src="js/player.js?v=28f641d2"></script>
+<script src="js/player.js?v=6d17a7d1"></script>
 </body>
 </html>
