@@ -397,7 +397,7 @@ document.addEventListener('click', e => {
     play: () => { if (P.idx === 0 && !SONG) show(1); setPlaying(true); },
     replay: () => { show(0); setPlaying(false); },
     prev: () => go(-1), next: () => go(1), toggle: () => setPlaying(!P.playing),
-    theme: toggleTheme, sound: toggleSound, song: () => songMenu(),
+    theme: toggleTheme, song: () => songMenu(),
     notes: () => $('#notes').showModal(), videos: openVideos,
     close: () => t.closest('dialog').close(),
   })[t.dataset.act]?.();
@@ -426,8 +426,6 @@ function syncButtons() {
   $('#play').innerHTML = icon(P.playing ? 'pause' : 'play');
   $('[data-act="theme"]').innerHTML = icon(isLight() ? 'moon' : 'sun');
   $('[data-act="theme"]').setAttribute('aria-label', isLight() ? 'Dark theme' : 'Light theme');
-  $('[data-act="sound"]').innerHTML = icon(state.sound ? 'on' : 'off');
-  $('[data-act="sound"]').setAttribute('aria-pressed', state.sound);
 }
 
 function flash(t) { const f = $('#flash'); f.textContent = t; f.classList.add('show'); setTimeout(() => f.classList.remove('show'), 1400); }

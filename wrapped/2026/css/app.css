@@ -474,5 +474,3 @@ dialog.videos { max-width: min(1040px, 94vw); }
 .audio { display: flex; align-items: center; gap: 2px; padding: 4px; margin-right: 6px; border-radius: 99px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
 .audio .songpick { display: inline-flex; align-items: center; height: 28px; background: none; padding: 0 10px 0 12px; }
 .audio .songpick:hover, .audio .songpick[aria-expanded="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
-.audio .ib { width: 28px; height: 28px; border-radius: 99px; }
-.audio .ib svg { width: 16px; height: 16px; }
