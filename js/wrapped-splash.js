@@ -7,7 +7,7 @@
   var KEY = 'wrappedSplash2026', UNTIL = '2027-02-01', HREF = '/wrapped/2026/', SHOTS = '/assets/wrapped/2026/shots/';
   var APPS = ['map-room', 'topo-match', 'bar-crawler', 'hawkeye', 'playbook-os', 'jobsite-cnc', 'bracket-buddy', 'pnp', 'cfb-analysis', 'personal-website'];
   try {
-    var force = /[?&]splash/.test(location.search);  // ?splash shows it again, whatever this browser remembers
+    var force = /[?&]splash\b/.test(location.search);  // ?splash shows it again, whatever this browser remembers
     if (!force && (localStorage.getItem(KEY) || new Date() >= new Date(UNTIL + 'T00:00:00'))) return;
     if (/[?&]nosplash\b/.test(location.search)) return;
   } catch (e) { return; }
