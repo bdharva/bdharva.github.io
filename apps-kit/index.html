@@ -17,21 +17,72 @@ sitemap: false
 <link rel="stylesheet" href="/css/apps.css">
 <style>
   /* kit-only layout; not part of the app layer */
-  .kit { max-width: 960px; margin: 0 auto; padding: 32px var(--gutter) 64px; }
-  .kit h2.kit-h { margin: 40px 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.4px; }
-  .kit .kit-note { color: var(--text-muted); margin-bottom: 16px; max-width: 640px; }
+  .kit { max-width: 1080px; margin: 0 auto; padding: 28px var(--gutter) 80px; }
+  .kit-sec { scroll-margin-top: 104px; padding-top: 32px; }
+  .kit-sec:first-of-type { padding-top: 8px; }
+  .kit h2.kit-h { margin: 0 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.4px; }
+  .kit h3.kit-sub { margin: 24px 0 8px; font: 500 11px var(--font-mono); letter-spacing: 0.45px; text-transform: uppercase; color: var(--text-caption); }
+  .kit .kit-note { color: var(--text-muted); margin-bottom: 16px; max-width: 680px; font-size: 13.5px; }
   .kit .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .kit code { font: 12px var(--font-mono); color: var(--text-muted); }
-  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
   .swatch { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); }
-  .swatch i { display: block; height: 44px; }
+  .swatch i { display: block; height: 42px; }
   .swatch span { display: block; padding: 6px 8px; font: 10.5px var(--font-mono); color: var(--text-muted); }
-  .ink { display: grid; gap: 4px; }
-  .ink span { font-size: 15px; }
-  .demo-shell { height: 220px; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; }
-  .demo-shell .app-main { background: var(--bg); }
-  .demo-shell .app-panel:first-child { flex: 0 0 240px; }
-  .demo-shell .app-panel:last-child { flex: 1; background: var(--bg-medium); }
+  .ink { display: grid; gap: 4px; margin-top: 14px; }
+  .ink span { font-size: 14.5px; }
+
+  .kit-specimen {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--bg-card);
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .kit-specimen.flush { padding: 0; overflow: hidden; }
+
+  .snippet-wrap { margin-top: 10px; }
+  .snippet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .snippet-code {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-medium);
+    color: var(--text);
+    font: 11.5px/1.55 var(--font-mono);
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .preview-toolbar {
+    display: flex; flex-direction: column; gap: 0;
+    border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  .preview-stage {
+    padding: 20px; background: var(--bg-medium);
+    display: flex; overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .preview-frame-shell {
+    flex-shrink: 0;
+    margin: 0 auto;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    background: var(--bg);
+    overflow: hidden;
+    box-shadow: var(--shadow-card-hover);
+    transition: width 0.25s var(--ease-spring), height 0.25s var(--ease-spring);
+  }
+  .preview-frame-shell iframe {
+    display: block; border: 0; width: 100%; height: 100%; background: var(--bg);
+  }
+  .preview-meta {
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 9px 16px; border-top: 1px solid var(--border);
+    font: 10.5px var(--font-mono); color: var(--text-caption);
+  }
+
   .hub-demo { border: 1px solid var(--border); border-radius: var(--radius-lg); }
   .hub-demo .hub-preview { display: grid; place-items: center; color: var(--text-caption); font: 11px var(--font-mono); }
 </style>
@@ -42,6 +93,8 @@ sitemap: false
   <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
   <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
   <symbol id="icon-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.5"/><path d="m9 20 3-6 3 3v5M8 10l4-3 3 4 3 1"/></symbol>
+  <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="icon-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="icon-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 
@@ -55,118 +108,511 @@ sitemap: false
   </div>
 </header>
 
+<nav class="app-nav" aria-label="Kit sections" id="kit-nav">
+  <a href="#tokens" aria-current="page">Tokens &amp; Switch</a>
+  <a href="#calm">Calm Nav &amp; Surfaces</a>
+  <a href="#status">3-Tier Status</a>
+  <a href="#controls">Controls &amp; Fields</a>
+  <a href="#responsive">Phone &amp; Tablet Compositions</a>
+  <a href="#hub">Hub</a>
+</nav>
+
 <main class="kit">
-  <p class="kit-note">Every shared element in <code>/css/apps.css</code>, in both themes. Apps build on these and the tokens; one-offs go in each app's own CSS. Spec: <code>APPS.md</code>. Not linked from the site.</p>
+  <p class="kit-note">Living reference for every shared token, element, and responsive phone/tablet composition in <code>/css/apps.css</code> and <code>/js/apps.js</code> (2026-12 refresh). Plain semantic HTML/CSS/JS — zero framework dependencies. Spec: <code>DESIGN_SYSTEM.md</code> §9.</p>
 
-  <h2 class="kit-h">Tokens</h2>
-  <p class="kit-note">Surfaces and brand. Flip dark mode to see the same names resolve to dark values.</p>
-  <div class="swatches">
-    <div class="swatch"><i style="background:var(--bg)"></i><span>--bg</span></div>
-    <div class="swatch"><i style="background:var(--bg-medium)"></i><span>--bg-medium</span></div>
-    <div class="swatch"><i style="background:var(--bg-card)"></i><span>--bg-card</span></div>
-    <div class="swatch"><i style="background:var(--accent)"></i><span>--accent</span></div>
-    <div class="swatch"><i style="background:var(--accent-deep)"></i><span>--accent-deep</span></div>
-    <div class="swatch"><i style="background:var(--accent-bg-medium)"></i><span>--accent-bg-medium</span></div>
-    <div class="swatch"><i style="background:var(--fill)"></i><span>--fill</span></div>
-    <div class="swatch"><i style="background:var(--hover-bg)"></i><span>--hover-bg</span></div>
-  </div>
-  <div class="ink" style="margin-top:16px">
-    <span style="color:var(--text)">--text: primary copy and titles</span>
-    <span style="color:var(--text-body)">--text-body: long-form paragraphs</span>
-    <span style="color:var(--text-muted)">--text-muted: secondary copy</span>
-    <span style="color:var(--text-caption)">--text-caption: descriptions, labels</span>
-    <span style="color:var(--text-faint)">--text-faint: mono meta, dates</span>
-  </div>
+  <!-- 1. TOKENS & SWITCH -->
+  <section class="kit-sec" id="tokens">
+    <h2 class="kit-h">Tokens &amp; Contrast</h2>
+    <p class="kit-note">Mint remains the sole brand &amp; CTA hue. Flip the half-circle <code>.switch</code> in the header to verify every surface, contrast ink, and non-CTA semantic status hue in Light &amp; Dark.</p>
 
-  <h2 class="kit-h">Header</h2>
-  <p class="kit-note">The page header above: favicon logo to <code>/</code>, two-word title with an accent second word, "by bdharva", actions on the right. Sticky, overlay background.</p>
-
-  <h2 class="kit-h">Buttons</h2>
-  <div class="row">
-    <button class="button">Button</button>
-    <button class="button button-primary">Primary</button>
-    <button class="button button-quiet">Quiet</button>
-    <button class="button" disabled>Disabled</button>
-    <button class="button" onclick="appToast('Link copied. It opens this exact view.')"><svg class="icon"><use href="#icon-link"/></svg>Show toast</button>
-    <button class="icon-button" aria-label="Search"><svg class="icon"><use href="#icon-search"/></svg></button>
-    <button class="icon-button" aria-pressed="true" aria-label="Walk"><svg class="icon"><use href="#icon-walk"/></svg></button>
-  </div>
-
-  <h2 class="kit-h">Segmented and switch</h2>
-  <div class="row">
-    <div class="segmented" id="seg">
-      <button aria-pressed="true"><svg class="icon"><use href="#icon-walk"/></svg>Walk</button>
-      <button aria-pressed="false">Ride</button>
-      <button aria-pressed="false">Train</button>
+    <h3 class="kit-sub">Surfaces, Brand &amp; Overlays</h3>
+    <div class="swatches">
+      <div class="swatch"><i style="background:var(--bg)"></i><span>--bg</span></div>
+      <div class="swatch"><i style="background:var(--bg-medium)"></i><span>--bg-medium</span></div>
+      <div class="swatch"><i style="background:var(--bg-card)"></i><span>--bg-card</span></div>
+      <div class="swatch"><i style="background:var(--accent)"></i><span>--accent</span></div>
+      <div class="swatch"><i style="background:var(--accent-text)"></i><span>--accent-text</span></div>
+      <div class="swatch"><i style="background:var(--accent-bg-medium)"></i><span>--accent-bg-medium</span></div>
+      <div class="swatch"><i style="background:var(--scrim)"></i><span>--scrim</span></div>
+      <div class="swatch"><i style="background:var(--media-backdrop)"></i><span>--media-backdrop</span></div>
     </div>
-    <label class="switch"><span>Show alternatives</span><input type="checkbox" role="switch" checked><i></i></label>
-  </div>
 
-  <h2 class="kit-h">Fields</h2>
-  <div class="row" style="align-items:flex-end">
-    <div class="field"><label for="k1">Pool size</label><input class="input" id="k1" type="number" value="25"></div>
-    <div class="field"><label for="k2">Week</label><select class="select" id="k2"><option>Week 8</option><option>Week 9</option></select></div>
-    <label class="search" style="min-width:260px"><svg class="icon"><use href="#icon-search"/></svg><input type="search" placeholder="Search a team or a bar"></label>
-  </div>
-
-  <h2 class="kit-h">Labels, tags, badges</h2>
-  <div class="row">
-    <span class="eyebrow">001 / Eyebrow label</span>
-    <span class="tag">Club</span>
-    <span class="tag tag-accent">Official</span>
-    <span class="tag">ESPN</span>
-    <span class="badge badge-high">High</span>
-    <span class="badge badge-medium">Medium</span>
-    <span class="badge badge-low">Low</span>
-  </div>
-
-  <h2 class="kit-h">Popover</h2>
-  <div class="popover" style="width:220px">
-    <button class="button button-quiet" style="width:100%;justify-content:flex-start">Copy link</button>
-    <button class="button button-quiet" style="width:100%;justify-content:flex-start">Share as image</button>
-  </div>
-
-  <h2 class="kit-h">App shell and panels</h2>
-  <p class="kit-note">Full apps use <code>body.app-shell</code> → <code>.app-header</code> + <code>.app-main</code> with <code>.app-panel</code> columns (they stack on phones).</p>
-  <div class="demo-shell app-shell" style="min-height:0">
-    <div class="app-main">
-      <div class="app-panel"><span class="eyebrow">Panel</span><div class="app-section">Section one</div><div class="app-section">Section two</div></div>
-      <div class="app-panel"><span class="eyebrow">Stage</span></div>
+    <h3 class="kit-sub">Restrained Semantic Triad (Status Only — Never CTAs)</h3>
+    <div class="swatches">
+      <div class="swatch"><i style="background:var(--warn-bg);border-bottom:2px solid var(--warn)"></i><span style="color:var(--warn)">--warn</span></div>
+      <div class="swatch"><i style="background:var(--danger-bg);border-bottom:2px solid var(--danger)"></i><span style="color:var(--danger)">--danger</span></div>
+      <div class="swatch"><i style="background:var(--info-bg);border-bottom:2px solid var(--info)"></i><span style="color:var(--info)">--info</span></div>
+      <div class="swatch"><i style="background:var(--fill)"></i><span>--fill / --hover-bg</span></div>
     </div>
-  </div>
 
-  <h2 class="kit-h">Hub</h2>
-  <div class="hub-demo">
-    <div class="hub">
-      <div class="hub-heading">
-        <div><div class="eyebrow">A collection of interactive studies</div><h1>Hub Title</h1><p>One line about what ties the pieces together.</p></div>
-        <span class="tag">Two studies</span>
+    <div class="ink">
+      <span style="color:var(--text)">--text: primary copy and titles</span>
+      <span style="color:var(--text-body)">--text-body: long-form paragraphs</span>
+      <span style="color:var(--text-muted)">--text-muted: secondary copy</span>
+      <span style="color:var(--text-caption)">--text-caption: descriptions, labels, eyebrows</span>
+      <span style="color:var(--text-faint)">--text-faint: mono meta, dates</span>
+      <span style="color:var(--accent-text);font-weight:500">--accent-text: readable mint link &amp; active accent label</span>
+    </div>
+
+    <h3 class="kit-sub">Canonical .switch (Two Blessed Shapes, Identical 15px Glyph)</h3>
+    <div class="kit-specimen">
+      <div class="row" style="gap:20px">
+        <div class="row" style="gap:8px">
+          <label class="switch"><span>Dark mode</span><input type="checkbox" role="switch" data-theme-toggle><i></i></label>
+          <code>&lt;label class="switch"&gt;</code>
+        </div>
+        <div class="row" style="gap:8px">
+          <button type="button" class="switch" data-theme-toggle aria-label="Dark mode" aria-pressed="false"></button>
+          <code>&lt;button class="switch"&gt;</code>
+        </div>
+        <span class="eyebrow">html.dark · localStorage['darkMode']</span>
       </div>
-      <div class="hub-gallery">
-        <a class="hub-card" href="#"><div class="hub-preview">preview</div><div class="hub-card-meta"><span class="eyebrow">001 / First piece</span><span>Explore ↗</span></div><h2>Piece one</h2><p>A question the piece answers, in one sentence.</p><span class="hub-card-note">What it plots · where the data comes from</span></a>
-        <a class="hub-card" href="#"><div class="hub-preview">preview</div><div class="hub-card-meta"><span class="eyebrow">002 / Second piece</span><span>Explore ↗</span></div><h2>Piece two</h2><p>Another question, another sentence.</p><span class="hub-card-note">What it plots · where the data comes from</span></a>
-      </div>
-      <footer class="hub-footer"><span>HUB TITLE</span><a href="/">bdharva.com</a></footer>
+      <details class="calm-drawer snippet-wrap">
+        <summary><span>HTML Snippet · Dual-shape .switch</span><span>Expand</span></summary>
+        <div class="snippet-head"><span class="eyebrow">Copy either shape — both sync via js/apps.js</span><button class="button button-quiet" data-copy-snippet><svg class="icon"><use href="#icon-copy"/></svg>Copy</button></div>
+        <pre class="snippet-code">&lt;!-- Shape 1: HTML / Jekyll --&gt;
+&lt;label class="switch"&gt;
+  &lt;span&gt;Dark mode&lt;/span&gt;
+  &lt;input type="checkbox" role="switch" data-theme-toggle&gt;&lt;i&gt;&lt;/i&gt;
+&lt;/label&gt;
+
+&lt;!-- Shape 2: React / JS button --&gt;
+&lt;button type="button" class="switch" data-theme-toggle aria-label="Dark mode" aria-pressed="false"&gt;&lt;/button&gt;</pre>
+      </details>
     </div>
-  </div>
+  </section>
+
+  <!-- 2. CALM NAV & FLAT SURFACES -->
+  <section class="kit-sec" id="calm">
+    <h2 class="kit-h">Calm Navigation &amp; Flat Surfaces</h2>
+    <p class="kit-note">Borderless 2px-underlined nav &amp; step rails replace boxed nav bricks; single-border <code>.app-group</code> + <code>1px</code> <code>.app-list-row</code> hairlines ban double-nested cards. Reserve <code>.segmented</code> strictly for compact 2–3 item view/unit toggles.</p>
+
+    <div style="margin-bottom:14px">
+      <div class="app-nav" id="demo-nav" role="tablist" aria-label="Sample destinations" style="padding:0">
+        <button role="tab" aria-selected="true">Sessions</button>
+        <button role="tab" aria-selected="false">Hub</button>
+        <button role="tab" aria-selected="false">UAT</button>
+        <button role="tab" aria-selected="false">Atlas</button>
+      </div>
+      <div class="app-steps" id="demo-steps" style="padding:0">
+        <button class="app-step is-done">01 · Lyrics</button>
+        <button class="app-step is-active" aria-current="step">02 · Screen Takes</button>
+        <button class="app-step">03 · Export</button>
+      </div>
+    </div>
+    <div class="app-group" style="margin-bottom:10px">
+      <div class="app-list-row">
+        <span class="sdot sdot-accent" aria-label="Active"></span>
+        <div class="app-row-body">
+          <div class="app-row-title">Song Studio · Take 4 (Banjo)</div>
+          <div class="app-row-sub">Unobstructed 16:9 stage with tabbed bottom sheet</div>
+        </div>
+        <span class="app-row-meta">2m ago</span>
+        <div class="app-row-actions hover-reveal">
+          <button class="button button-quiet" onclick="appToast('Opened take')">Open</button>
+        </div>
+      </div>
+      <div class="app-list-row">
+        <span class="sdot sdot-working" aria-label="Working"></span>
+        <div class="app-row-body">
+          <div class="app-row-title">Switchboard · Design System Refresh</div>
+          <div class="app-row-sub">Single-border group with hairline rows (zero nested boxes)</div>
+        </div>
+        <span class="app-row-meta">running</span>
+        <div class="app-row-actions hover-reveal">
+          <button class="button button-quiet" onclick="appToast('Inspecting diff')">Inspect</button>
+        </div>
+      </div>
+      <div class="app-list-row">
+        <span class="sdot sdot-warn" aria-label="Attention"></span>
+        <div class="app-row-body">
+          <div class="app-row-title">PlaybookOS · Home &amp; ModeShell</div>
+          <div class="app-row-sub">Pending canonical .switch sweep</div>
+        </div>
+        <span class="app-row-meta">review</span>
+        <div class="app-row-actions hover-reveal">
+          <button class="button button-quiet" onclick="appToast('Queued for sweep')">Review</button>
+        </div>
+      </div>
+    </div>
+    <details class="calm-drawer snippet-wrap">
+      <summary><span>HTML Snippet · .app-nav, .app-steps, .app-group</span><span>Expand</span></summary>
+      <div class="snippet-head"><span class="eyebrow">Single border + 1px hairlines</span><button class="button button-quiet" data-copy-snippet><svg class="icon"><use href="#icon-copy"/></svg>Copy</button></div>
+      <pre class="snippet-code">&lt;nav class="app-nav"&gt;
+  &lt;a href="#a" aria-current="page"&gt;Sessions&lt;/a&gt;
+  &lt;a href="#b"&gt;Hub&lt;/a&gt;
+  &lt;a href="#c"&gt;Atlas&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;div class="app-group"&gt;
+  &lt;div class="app-list-row"&gt;
+    &lt;span class="sdot sdot-accent"&gt;&lt;/span&gt;
+    &lt;div class="app-row-body"&gt;
+      &lt;div class="app-row-title"&gt;Row title&lt;/div&gt;
+      &lt;div class="app-row-sub"&gt;Quiet secondary line&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;span class="app-row-meta"&gt;2m ago&lt;/span&gt;
+    &lt;div class="app-row-actions hover-reveal"&gt;
+      &lt;button class="button button-quiet"&gt;Open&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+    </details>
+  </section>
+
+  <!-- 3. 3-TIER STATUS GRAMMAR -->
+  <section class="kit-sec" id="status">
+    <h2 class="kit-h">3-Tier Status Grammar</h2>
+    <p class="kit-note">Pick the quietest tier that communicates the state. Never style a non-clickable <code>.status-pill</code> with solid mint CTA fill.</p>
+
+    <div class="kit-specimen">
+      <h3 class="kit-sub" style="margin-top:0">Tier 1 · Boxless .sdot &amp; .badge (Ambient State)</h3>
+      <div class="row" style="gap:16px">
+        <span class="row" style="gap:6px"><span class="sdot sdot-accent"></span><code>accent</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-warn"></span><code>warn</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-danger"></span><code>danger</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-info"></span><code>info</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-working"></span><code>working</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-muted"></span><code>muted</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-offline"></span><code>offline</code></span>
+        <span class="badge badge-high">High</span>
+        <span class="badge badge-medium">Medium</span>
+        <span class="badge badge-low">Low</span>
+      </div>
+
+      <h3 class="kit-sub">Tier 2 · Non-CTA .status-pill (High-Salience Cue)</h3>
+      <div class="row">
+        <span class="status-pill is-warn"><span class="sdot sdot-warn"></span>Your turn to select</span>
+        <span class="status-pill is-info">
+          <span class="status-pips"><span class="status-pip is-filled"></span><span class="status-pip"></span></span>
+          1 of max 2 new territories
+        </span>
+        <span class="status-pill is-danger"><span class="sdot sdot-danger"></span>Build blocked</span>
+        <span class="status-pill">Idle · 12m</span>
+      </div>
+
+      <h3 class="kit-sub">Tier 3 · Quiet Single-Line .status-line</h3>
+      <div style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden">
+        <div class="status-line" style="padding-left:14px;padding-right:14px;border-bottom:0">
+          <span><span class="sdot sdot-accent" style="margin-right:7px"></span>3 active sessions · 0 pending approvals</span>
+          <span>SYNCED 17:46</span>
+        </div>
+      </div>
+
+      <details class="calm-drawer snippet-wrap">
+        <summary><span>HTML Snippet · 3-tier status primitives</span><span>Expand</span></summary>
+        <div class="snippet-head"><span class="eyebrow">Non-CTA semantic status</span><button class="button button-quiet" data-copy-snippet><svg class="icon"><use href="#icon-copy"/></svg>Copy</button></div>
+        <pre class="snippet-code">&lt;!-- Tier 1: ambient dot --&gt;
+&lt;span class="sdot sdot-working" aria-label="Working"&gt;&lt;/span&gt;
+
+&lt;!-- Tier 2: informational capsule (never solid mint CTA) --&gt;
+&lt;span class="status-pill is-warn"&gt;&lt;span class="sdot sdot-warn"&gt;&lt;/span&gt;Your turn to select&lt;/span&gt;
+&lt;span class="status-pill is-info"&gt;
+  &lt;span class="status-pips"&gt;&lt;span class="status-pip is-filled"&gt;&lt;/span&gt;&lt;span class="status-pip"&gt;&lt;/span&gt;&lt;/span&gt;
+  1 of max 2 new territories
+&lt;/span&gt;
+
+&lt;!-- Tier 3: quiet hairline --&gt;
+&lt;div class="status-line"&gt;&lt;span&gt;Synced · 0 issues&lt;/span&gt;&lt;span&gt;NOW&lt;/span&gt;&lt;/div&gt;</pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- 4. CONTROLS, FIELDS, MODAL & LIVE BOTTOM SHEET -->
+  <section class="kit-sec" id="controls">
+    <h2 class="kit-h">Controls, Fields &amp; Adaptive Sheet</h2>
+    <p class="kit-note"><code>.button-primary</code> uses <code>--on-accent</code> dark ink (7.77:1 AAA on <code>--accent</code>, 9.35:1 on hover). On touch devices (<code>pointer: coarse</code>), inputs automatically scale to a 16px floor to prevent iOS Safari zoom.</p>
+
+    <div class="kit-specimen">
+      <div class="row" style="margin-bottom:16px">
+        <button class="button button-primary">Primary CTA</button>
+        <button class="button">Secondary</button>
+        <button class="button button-quiet">Quiet</button>
+        <button class="button" disabled>Disabled</button>
+        <button class="button" data-open-sheet="demo-sheet">Open live .app-sheet</button>
+        <button class="button" onclick="appToast('Link copied. It opens this exact view.')"><svg class="icon"><use href="#icon-link"/></svg>Show toast</button>
+        <button class="icon-button" aria-label="Search"><svg class="icon"><use href="#icon-search"/></svg></button>
+        <button class="icon-button" aria-pressed="true" aria-label="Walk"><svg class="icon"><use href="#icon-walk"/></svg></button>
+      </div>
+
+      <div class="row" style="align-items:flex-end;margin-bottom:16px">
+        <div class="segmented" id="seg" aria-label="View toggle">
+          <button aria-pressed="true">List</button>
+          <button aria-pressed="false">Grid</button>
+        </div>
+        <div class="field"><label for="k1">Pool size</label><input class="input" id="k1" type="number" value="25"></div>
+        <div class="field"><label for="k2">Week</label><select class="select" id="k2"><option>Week 8</option><option>Week 9</option></select></div>
+        <label class="search" style="min-width:240px;flex:1"><svg class="icon"><use href="#icon-search"/></svg><input type="search" placeholder="Search a team or a bar"></label>
+      </div>
+
+      <div class="row">
+        <span class="eyebrow">001 / Eyebrow label</span>
+        <span class="tag">Club</span>
+        <span class="tag tag-accent">Official</span>
+        <div class="popover" style="display:inline-flex;gap:4px;padding:4px">
+          <button class="button button-quiet" onclick="appToast('Copied link')">Copy link</button>
+          <button class="button button-quiet" onclick="appToast('Exported PNG')">Share image</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. LIVE INTERACTIVE RESPONSIVE COMPOSITIONS -->
+  <section class="kit-sec" id="responsive">
+    <h2 class="kit-h">Phone &amp; Tablet Compositions (Live Viewport Preview)</h2>
+    <p class="kit-note">Real CSS media queries run inside the frame below (3-tier app ladder: <strong>Phone ≤739px</strong> · <strong>Tablet 740–1024px</strong> · <strong>Desktop ≥1025px</strong>). Switch viewports and toggle Light/Dark above to inspect <code>.app-split</code> vs. <code>.app-split.is-media</code>, the 52px native header swap, <code>.app-sheet</code>, and <code>.review-deck</code> + <code>.app-dock</code>.</p>
+
+    <div class="kit-specimen flush">
+      <div class="preview-toolbar">
+        <div class="app-nav" id="comp-picker" role="tablist" aria-label="Composition" style="padding:0 16px">
+          <button role="tab" aria-selected="true" data-comp="split">Master-Detail .app-split</button>
+          <button role="tab" aria-selected="false" data-comp="media">16:9 .app-split.is-media</button>
+          <button role="tab" aria-selected="false" data-comp="header">52px Header + Bottom Pill</button>
+          <button role="tab" aria-selected="false" data-comp="deck">Review Deck + Thumb Dock</button>
+        </div>
+        <div class="app-subbar" id="vp-picker" role="tablist" aria-label="Viewport size" style="padding:0 16px;border-bottom:0;background:var(--bg-medium)">
+          <button role="tab" aria-selected="true" data-vp="phone">390px Phone</button>
+          <button role="tab" aria-selected="false" data-vp="tab-p">768px Tablet Portrait</button>
+          <button role="tab" aria-selected="false" data-vp="tab-l">1024px Tablet Landscape</button>
+          <button role="tab" aria-selected="false" data-vp="desk">1280px Desktop</button>
+        </div>
+      </div>
+      <div class="preview-stage">
+        <div class="preview-frame-shell" id="preview-shell" style="width:390px;height:660px">
+          <iframe id="preview-frame" title="Live responsive composition preview"></iframe>
+        </div>
+      </div>
+      <div class="preview-meta">
+        <span id="preview-caption">390×660 · Phone tier (≤739px · 16px gutter)</span>
+        <span>Loads real /css/apps.css &amp; /js/apps.js</span>
+      </div>
+    </div>
+
+    <details class="calm-drawer snippet-wrap">
+      <summary><span>HTML Snippet · Current composition</span><span>Expand</span></summary>
+      <div class="snippet-head"><span class="eyebrow" id="comp-snippet-label">Composition markup</span><button class="button button-quiet" data-copy-snippet><svg class="icon"><use href="#icon-copy"/></svg>Copy</button></div>
+      <pre class="snippet-code" id="comp-snippet-code"></pre>
+    </details>
+  </section>
+
+  <!-- 6. HUB -->
+  <section class="kit-sec" id="hub">
+    <h2 class="kit-h">Hub</h2>
+    <p class="kit-note">Gallery shell for collections of related interactives. Collapses to 1 column at <code>≤739px</code>.</p>
+    <div class="hub-demo">
+      <div class="hub">
+        <div class="hub-heading">
+          <div><div class="eyebrow">A collection of interactive studies</div><h1>Hub Title</h1><p>One line about what ties the pieces together.</p></div>
+          <span class="tag">Two studies</span>
+        </div>
+        <div class="hub-gallery">
+          <a class="hub-card" href="#hub"><div class="hub-preview">preview</div><div class="hub-card-meta"><span class="eyebrow">001 / First piece</span><span>Explore ↗</span></div><h2>Piece one</h2><p>A question the piece answers, in one sentence.</p><span class="hub-card-note">What it plots · where the data comes from</span></a>
+          <a class="hub-card" href="#hub"><div class="hub-preview">preview</div><div class="hub-card-meta"><span class="eyebrow">002 / Second piece</span><span>Explore ↗</span></div><h2>Piece two</h2><p>Another question, another sentence.</p><span class="hub-card-note">What it plots · where the data comes from</span></a>
+        </div>
+        <footer class="hub-footer"><span>HUB TITLE</span><a href="/">bdharva.com</a></footer>
+      </div>
+    </div>
+  </section>
 </main>
 
-<dialog class="app-modal" id="info-dialog">
-  <header class="app-modal-header"><h2>How it works</h2><button class="icon-button" data-close-modal aria-label="Close"><svg class="icon"><use href="#icon-x"/></svg></button></header>
-  <div class="app-modal-body">
-    <p>The info modal stands in for a footer on interactives: what the app is, how to use it, and where the data comes from.</p>
-    <h3>Data</h3>
-    <p>Sources and caveats go here, with <a href="#">links</a>.</p>
+<!-- Live adaptive .app-sheet demo -->
+<dialog class="app-sheet" id="demo-sheet" aria-labelledby="demo-sheet-title">
+  <div class="app-sheet-handle" aria-hidden="true"></div>
+  <header class="app-sheet-header">
+    <h2 id="demo-sheet-title">Scene 04 Details</h2>
+    <button class="icon-button" data-close-sheet aria-label="Close"><svg class="icon"><use href="#icon-x"/></svg></button>
+  </header>
+  <div class="app-sheet-tabs" id="sheet-tabs" role="tablist" aria-label="Scene detail sections">
+    <button role="tab" aria-selected="true" data-tab="brief">Brief</button>
+    <button role="tab" aria-selected="false" data-tab="rules">Rules</button>
+    <button role="tab" aria-selected="false" data-tab="takes">Takes (3)</button>
   </div>
-  <footer class="app-modal-meta"><span>Data updated Oct 24, 2026</span><a href="/">bdharva.com</a></footer>
+  <div class="app-sheet-body" id="sheet-body">
+    <p>On desktop &amp; tablet (≥740px), <code>.app-sheet</code> renders as a centered dialog. On phones (≤739px), the exact same markup docks flush to the bottom with a 36×4 drag strip, 18px top radius, <code>max-height: 84dvh</code>, <code>overscroll-behavior: contain</code>, and safe-area bottom padding.</p>
+  </div>
+  <footer class="app-sheet-footer">
+    <button class="button" data-close-sheet>Close</button>
+    <button class="button button-primary" style="flex:1" onclick="this.closest('dialog').close();appToast('Saved sheet note')">Save Note</button>
+  </footer>
+</dialog>
+
+<dialog class="app-modal" id="info-dialog" aria-labelledby="info-dialog-title">
+  <header class="app-modal-header"><h2 id="info-dialog-title">How it works</h2><button class="icon-button" data-close-modal aria-label="Close"><svg class="icon"><use href="#icon-x"/></svg></button></header>
+  <div class="app-modal-body">
+    <p>Every shared element in <code>/css/apps.css</code> and <code>/js/apps.js</code>, verified in Light &amp; Dark across Phone, Tablet Portrait, Tablet Landscape, and Desktop tiers.</p>
+    <h3>Spec</h3>
+    <p>See <code>DESIGN_SYSTEM.md</code> §9 for token rules, anti-patterns, and the Promotion Log.</p>
+  </div>
+  <footer class="app-modal-meta"><span>Refreshed Dec 21, 2026</span><a href="/">bdharva.com</a></footer>
 </dialog>
 
 <script src="/js/apps.js"></script>
 <script>
-  document.getElementById('seg').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+(function () {
+  // Interactive toggles for demo controls
+  function wireGroup(id, mode) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', function (e) {
+      var btn = e.target.closest('button, a');
+      if (!btn || !el.contains(btn)) return;
+      el.querySelectorAll('button, a').forEach(function (x) {
+        var active = x === btn;
+        if (mode === 'step') {
+          x.classList.toggle('is-active', active);
+          if (active) x.setAttribute('aria-current', 'step');
+          else x.removeAttribute('aria-current');
+        } else if (mode === 'page') {
+          if (active) x.setAttribute('aria-current', 'page');
+          else x.removeAttribute('aria-current');
+        } else {
+          x.setAttribute(mode, active ? 'true' : 'false');
+        }
+      });
+    });
+  }
+  wireGroup('seg', 'aria-pressed');
+  wireGroup('demo-nav', 'aria-selected');
+  wireGroup('demo-steps', 'step');
+  wireGroup('kit-nav', 'page');
+
+  // Demo bottom-sheet tabs
+  var sheetTabs = document.getElementById('sheet-tabs');
+  var sheetBody = document.getElementById('sheet-body');
+  var tabCopy = {
+    brief: '<p>On desktop &amp; tablet (≥740px), <code>.app-sheet</code> renders as a centered dialog. On phones (≤739px), the exact same markup docks flush to the bottom with a 36×4 drag strip, 18px top radius, <code>max-height: 84dvh</code>, and safe-area bottom padding.</p>',
+    rules: '<p>One markup primitive across breakpoints. Use <code>.app-sheet-tabs</code> for multi-facet inspection without leaving the current stage.</p>',
+    takes: '<div class="app-group"><div class="app-list-row"><span class="sdot sdot-accent"></span><div class="app-row-body"><div class="app-row-title">Take 4 · Golden Hour</div><div class="app-row-sub">Approved · 16:9</div></div><span class="app-row-meta">0:24</span></div><div class="app-list-row"><span class="sdot sdot-muted"></span><div class="app-row-body"><div class="app-row-title">Take 3 · Dusk</div><div class="app-row-sub">Archived</div></div><span class="app-row-meta">0:22</span></div></div>'
+  };
+  sheetTabs.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    sheetTabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    sheetBody.innerHTML = tabCopy[b.dataset.tab] || '';
   });
+
+  // Copy snippet buttons
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-copy-snippet]');
+    if (!btn) return;
+    var pre = btn.closest('details').querySelector('pre');
+    if (!pre) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pre.textContent)
+        .then(function () { window.appToast('Snippet copied'); })
+        .catch(function () { window.appToast('Copy blocked — select snippet manually'); });
+    } else {
+      window.appToast('Select & copy snippet');
+    }
+  });
+
+  // Live responsive iframe preview
+  var shell = document.getElementById('preview-shell');
+  var frame = document.getElementById('preview-frame');
+  var caption = document.getElementById('preview-caption');
+  var snippetLabel = document.getElementById('comp-snippet-label');
+  var snippetCode = document.getElementById('comp-snippet-code');
+
+  var VPS = {
+    phone: { w: '390px', h: '660px', note: '390×660 · Phone tier (≤739px · 16px gutter)' },
+    'tab-p': { w: '768px', h: '900px', note: '768×900 · Tablet Portrait (740–1024px · .app-split 2-pane, .app-split.is-media stacks)' },
+    'tab-l': { w: '1024px', h: '660px', note: '1024×660 · Tablet Landscape (740–1024px · both splits 2-pane · scroll frame if narrow)' },
+    desk: { w: '1280px', h: '640px', note: '1280×640 · Desktop tier (≥1025px · 52px gutter · scroll frame if narrow)' }
+  };
+
+  var COMPS = {
+    split: {
+      label: 'Master-Detail .app-split (2-pane >=740px)',
+      cls: 'app-shell',
+      inner: '<header class="app-header">\n    <h1 class="app-title">Switch<span>board</span></h1>\n    <div class="app-header-actions"><button type="button" class="switch" data-theme-toggle aria-label="Dark mode"></button></div>\n  </header>\n  <main class="app-split">\n    <section class="app-panel">\n      <span class="eyebrow" style="margin-bottom:10px">Master List</span>\n      <div class="app-group">\n        <div class="app-list-row"><span class="sdot sdot-accent"></span><div class="app-row-body"><div class="app-row-title">Design System Refresh</div><div class="app-row-sub">Stays 2-pane at ≥740px portrait &amp; landscape</div></div><span class="app-row-meta">now</span></div>\n        <div class="app-list-row"><span class="sdot sdot-working"></span><div class="app-row-body"><div class="app-row-title">Song Studio</div><div class="app-row-sub">Screening deck + bottom sheet</div></div><span class="app-row-meta">4m</span></div>\n        <div class="app-list-row"><span class="sdot sdot-warn"></span><div class="app-row-body"><div class="app-row-title">PlaybookOS</div><div class="app-row-sub">Waiting on review</div></div><span class="app-row-meta">12m</span></div>\n      </div>\n    </section>\n    <aside class="app-panel" style="background:var(--bg-medium)">\n      <span class="eyebrow" style="margin-bottom:10px">Detail Rail</span>\n      <span class="status-pill is-warn" style="margin-bottom:12px"><span class="sdot sdot-warn"></span>Awaiting confirmation</span>\n      <p style="font-size:13.5px;color:var(--text-body);line-height:1.6">Text &amp; list master-detail layouts keep both panes alive on portrait iPad (768px) and collapse cleanly to 1 column at ≤739px.</p>\n    </aside>\n  </main>'
+    },
+    media: {
+      label: '16:9 Media Split (.app-split.is-media)',
+      cls: 'app-shell',
+      inner: '<header class="app-header">\n    <button class="app-header-back"><span class="app-back-title">&lt; Scene 04 · Banjo</span></button>\n    <div class="app-header-actions"><button type="button" class="switch" data-theme-toggle aria-label="Dark mode"></button></div>\n  </header>\n  <main class="app-split is-media">\n    <section class="app-panel" style="background:var(--media-backdrop);color:var(--media-ink);justify-content:center;padding:0">\n      <div style="aspect-ratio:16/9;width:100%;display:grid;place-items:center;background:radial-gradient(circle at 48% 45%, rgba(30,200,150,0.28), rgba(8,8,8,0.96) 70%);font:500 12px var(--font-mono);letter-spacing:0.4px">16:9 UNOBSTRUCTED MEDIA STAGE</div>\n    </section>\n    <aside class="app-panel">\n      <span class="eyebrow" style="margin-bottom:8px">Screening Notes</span>\n      <p style="font-size:13.5px;color:var(--text-body);line-height:1.55;margin-bottom:14px">On portrait iPad (768×900), <code>.is-media</code> stacks full-width top-to-bottom so the 16:9 frame never wastes vertical space. Switch to 1024px Landscape to see it split side-by-side.</p>\n      <div style="display:flex;gap:8px;margin-top:auto"><button class="button">Flag</button><button class="button button-primary" style="flex:1">Approve</button></div>\n    </aside>\n  </main>'
+    },
+    header: {
+      label: '52px Native Header Swap + Optional .app-bottom-pill',
+      cls: 'app-shell',
+      inner: '<header class="app-header">\n    <h1 class="app-title">Song <span>Studio</span></h1>\n    <div class="app-header-actions">\n      <button class="button">Menu</button>\n      <button type="button" class="switch" data-theme-toggle aria-label="Dark mode"></button>\n    </div>\n  </header>\n  <div class="status-line"><span>Single 52px bar · zero double-stacked headers</span><span>TOP ROUTE</span></div>\n  <main style="padding:20px var(--gutter)">\n    <p style="font-size:13.5px;color:var(--text-muted);line-height:1.6">On phones (≤739px), the optional floating <code>.app-bottom-pill</code> appears at the bottom for 2–4 peer destinations (never stacked above <code>.app-dock</code>).</p>\n  </main>\n  <nav class="app-bottom-pill" aria-label="Primary">\n    <button aria-current="page">Inbox</button>\n    <button>Hub</button>\n    <button>Atlas</button>\n  </nav>'
+    },
+    deck: {
+      label: 'Zero-Scroll .review-deck + .app-dock + Swipe',
+      cls: 'review-deck',
+      inner: '<header class="app-header">\n    <button class="app-header-back"><span class="app-back-title" id="deck-title">&lt; Scene 04</span></button>\n    <div class="app-header-actions"><span class="eyebrow" id="deck-count" style="margin-right:6px">4 / 7</span><button type="button" class="switch" data-theme-toggle aria-label="Dark mode"></button></div>\n  </header>\n  <div class="review-progress" id="deck-prog">\n    <span class="review-progress-seg is-done"></span><span class="review-progress-seg is-done"></span><span class="review-progress-seg is-done"></span><span class="review-progress-seg is-active"></span><span class="review-progress-seg"></span><span class="review-progress-seg"></span><span class="review-progress-seg"></span>\n  </div>\n  <div class="review-stage" id="deck-stage">\n    <div style="width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%, rgba(30,200,150,0.3), rgba(8,8,8,0.96) 72%);font:500 12px var(--font-mono)">FULL-BLEED 16:9 STAGE · SWIPE ← / →</div>\n  </div>\n  <div class="review-cue">\n    <span class="eyebrow">Cue &amp; Action</span>\n    <p class="review-cue-text">Camera tracks across the porch at golden hour; warm tungsten spill on fretboard.</p>\n    <div class="review-chips"><button>Brief</button><button>Rules</button><button>Clock</button><button>Takes (3)</button></div>\n  </div>\n  <div class="app-dock">\n    <button class="button">Flag</button>\n    <button class="button">Meh</button>\n    <button class="button button-primary" id="deck-next">Approve &amp; Next</button>\n  </div>',
+      extraJs: 'var step=4;function upd(){var t=document.getElementById("deck-title"),c=document.getElementById("deck-count"),segs=document.querySelectorAll("#deck-prog .review-progress-seg");if(t)t.textContent="< Scene 0"+step;if(c)c.textContent=step+" / 7";segs.forEach(function(s,i){s.classList.toggle("is-done",i<step-1);s.classList.toggle("is-active",i===step-1);});}if(window.appBindSwipe){window.appBindSwipe(document.getElementById("deck-stage"),{onLeft:function(){if(step<7){step++;upd();}},onRight:function(){if(step>1){step--;upd();}}});}var nb=document.getElementById("deck-next");if(nb)nb.addEventListener("click",function(){step=step<7?step+1:1;upd();});'
+    }
+  };
+
+  var curComp = 'split';
+  var curVp = 'phone';
+  var syncingTheme = false;
+  var cssHref = new URL('/css/apps.css', location.href).href;
+  var jsHref = new URL('/js/apps.js', location.href).href;
+
+  function renderPreview() {
+    var vp = VPS[curVp];
+    var comp = COMPS[curComp];
+    shell.style.width = vp.w;
+    shell.style.height = vp.h;
+    caption.textContent = vp.note;
+    snippetLabel.textContent = comp.label;
+    snippetCode.textContent = '<body class="' + comp.cls + '">\n  ' + comp.inner + '\n</body>';
+    var isDark = document.documentElement.classList.contains('dark');
+    var extra = comp.extraJs ? '<script>' + comp.extraJs + '<\/script>' : '';
+    frame.srcdoc = '<!DOCTYPE html><html lang="en" class="' + (isDark ? 'dark' : '') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+      '<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">' +
+      '<link rel="stylesheet" href="' + cssHref + '"></head><body class="' + comp.cls + '">' + comp.inner +
+      '<script src="' + jsHref + '"><\/script>' + extra + '</body></html>';
+  }
+
+  frame.addEventListener('load', function () {
+    try {
+      var fdoc = frame.contentDocument;
+      if (!fdoc) return;
+      fdoc.addEventListener('themechange', function (e) {
+        if (syncingTheme) return;
+        var dark = Boolean(e.detail && e.detail.dark);
+        if (document.documentElement.classList.contains('dark') !== dark) {
+          syncingTheme = true;
+          window.appSetDark(dark);
+          syncingTheme = false;
+        }
+      });
+    } catch (e) {}
+  });
+
+  document.getElementById('comp-picker').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-comp]');
+    if (!b) return;
+    curComp = b.dataset.comp;
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    renderPreview();
+  });
+
+  document.getElementById('vp-picker').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-vp]');
+    if (!b) return;
+    curVp = b.dataset.vp;
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    renderPreview();
+  });
+
+  document.addEventListener('themechange', function (e) {
+    if (syncingTheme) return;
+    try {
+      var fwin = frame.contentWindow;
+      var dark = Boolean(e.detail && e.detail.dark);
+      if (fwin && typeof fwin.appSetDark === 'function' && fwin.document.documentElement.classList.contains('dark') !== dark) {
+        syncingTheme = true;
+        fwin.appSetDark(dark);
+        syncingTheme = false;
+      }
+    } catch (err) {}
+  });
+
+  renderPreview();
+})();
 </script>
 </body>
 </html>

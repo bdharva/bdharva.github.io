@@ -1,42 +1,88 @@
 // Shared behavior for apps hosted on the site (see APPS.md). Plain script, no dependencies.
 // The theme class itself is set by the inline snippet in each app's <head> (no flash);
-// this file wires up the controls.
+// this file wires up the controls (including dynamically mounted controls via delegation).
 //
-//   <input type="checkbox" data-theme-toggle>      dark-mode switch (site-wide 'darkMode' key)
-//   <button data-open-modal="info-dialog">          opens <dialog id="info-dialog">
-//   <button data-close-modal>                       closes the enclosing dialog
-//   window.appToast('Link copied')                  shows the .toast element (created on demand)
+//   <input type="checkbox" data-theme-toggle>      dark-mode switch (HTML/Jekyll, 'darkMode' key)
+//   <button class="switch" data-theme-toggle>      dark-mode button (React/JS, 'darkMode' key)
+//   <button data-open-modal="info-dialog">         opens <dialog id="info-dialog"> (.app-modal or .app-sheet)
+//   <button data-open-sheet="detail-sheet">        alias for data-open-modal
+//   <button data-close-modal> / [data-close-sheet] closes the enclosing dialog
+//   window.appToast('Link copied')                 shows the .toast element (created on demand)
+//   window.appBindSwipe(el, { onLeft, onRight })   horizontal swipe helper for .review-deck stages
 
 (function () {
 	var root = document.documentElement;
 
+	function syncToggle(el, on) {
+		if (el.tagName === 'INPUT') {
+			el.checked = on;
+		} else {
+			el.setAttribute('aria-pressed', on ? 'true' : 'false');
+		}
+	}
+
+	function syncAllToggles(on) {
+		document.querySelectorAll('[data-theme-toggle]').forEach(function (el) {
+			syncToggle(el, on);
+		});
+	}
+
 	function setDark(on) {
-		root.classList.toggle('dark', on);
-		try { localStorage.setItem('darkMode', on ? 'true' : 'false'); } catch (e) {}
-		document.querySelectorAll('[data-theme-toggle]').forEach(function (el) { el.checked = on; });
-		document.dispatchEvent(new CustomEvent('themechange', { detail: { dark: on } }));
+		var isDark = Boolean(on);
+		root.classList.toggle('dark', isDark);
+		try { localStorage.setItem('darkMode', isDark ? 'true' : 'false'); } catch (e) {}
+		syncAllToggles(isDark);
+		document.dispatchEvent(new CustomEvent('themechange', { detail: { dark: isDark } }));
+	}
+
+	function isOutsideDialog(dialog, event) {
+		var r = dialog.getBoundingClientRect();
+		return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
 	}
 
 	function init() {
-		document.querySelectorAll('[data-theme-toggle]').forEach(function (el) {
-			el.checked = root.classList.contains('dark');
-			el.addEventListener('change', function () { setDark(el.checked); });
+		syncAllToggles(root.classList.contains('dark'));
+
+		// Delegated listeners so dynamically mounted React/JS toggles work without re-init.
+		document.addEventListener('change', function (event) {
+			var el = event.target;
+			if (el && el.tagName === 'INPUT' && el.hasAttribute('data-theme-toggle')) {
+				setDark(el.checked);
+			}
+		});
+
+		var backdropDownDialog = null;
+		document.addEventListener('pointerdown', function (event) {
+			if (event.target && event.target.matches && event.target.matches('dialog.app-modal[open], dialog.app-sheet[open]') && isOutsideDialog(event.target, event)) {
+				backdropDownDialog = event.target;
+			} else {
+				backdropDownDialog = null;
+			}
 		});
 
 		document.addEventListener('click', function (event) {
-			var opener = event.target.closest('[data-open-modal]');
+			var themeBtn = event.target.closest('button[data-theme-toggle]');
+			if (themeBtn) {
+				setDark(!root.classList.contains('dark'));
+				return;
+			}
+			var opener = event.target.closest('[data-open-modal], [data-open-sheet]');
 			if (opener) {
-				var dialog = document.getElementById(opener.getAttribute('data-open-modal'));
+				var id = opener.getAttribute('data-open-modal') || opener.getAttribute('data-open-sheet');
+				var dialog = id ? document.getElementById(id) : null;
 				if (dialog && !dialog.open) dialog.showModal();
 				return;
 			}
-			if (event.target.closest('[data-close-modal]')) {
+			if (event.target.closest('[data-close-modal], [data-close-sheet]')) {
 				var open = event.target.closest('dialog');
 				if (open) open.close();
 				return;
 			}
-			// Click on the backdrop closes an .app-modal.
-			if (event.target.matches('dialog.app-modal[open]')) event.target.close();
+			// Only close when both pointerdown and click landed outside the dialog box (true backdrop click).
+			if (backdropDownDialog && event.target === backdropDownDialog && isOutsideDialog(backdropDownDialog, event)) {
+				backdropDownDialog.close();
+			}
+			backdropDownDialog = null;
 		});
 	}
 
@@ -54,7 +100,71 @@
 		clearTimeout(toastTimer);
 		toastTimer = setTimeout(function () { el.classList.remove('is-visible'); }, 2400);
 	};
+
+	// Lightweight horizontal swipe detector for .review-deck stages.
+	// Ignores multi-touch gestures, vertical scrolls, and interactive/media controls. Returns unbind().
+	window.appBindSwipe = function (el, opts) {
+		if (!el || !opts) return function () {};
+		var threshold = typeof opts.threshold === 'number' ? opts.threshold : 48;
+		var startX = 0;
+		var startY = 0;
+		var touchId = null;
+		var tracking = false;
+
+		function isInteractive(target) {
+			return Boolean(target && target.closest && target.closest('input, textarea, select, button, a, video, audio, [role="slider"], [contenteditable], [data-no-swipe]'));
+		}
+
+		function findTouch(list, id) {
+			for (var i = 0; i < list.length; i++) {
+				if (list[i].identifier === id) return list[i];
+			}
+			return null;
+		}
+
+		function onStart(e) {
+			if (!e.touches || e.touches.length !== 1 || isInteractive(e.target)) {
+				tracking = false;
+				touchId = null;
+				return;
+			}
+			startX = e.touches[0].clientX;
+			startY = e.touches[0].clientY;
+			touchId = e.touches[0].identifier;
+			tracking = true;
+		}
+
+		function onEnd(e) {
+			if (!tracking || !e.changedTouches) return;
+			var t = findTouch(e.changedTouches, touchId);
+			if (!t) return;
+			tracking = false;
+			touchId = null;
+			var dx = t.clientX - startX;
+			var dy = t.clientY - startY;
+			if (Math.abs(dx) < threshold || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+			if (dx < 0 && typeof opts.onLeft === 'function') opts.onLeft();
+			else if (dx > 0 && typeof opts.onRight === 'function') opts.onRight();
+		}
+
+		function onCancel() {
+			tracking = false;
+			touchId = null;
+		}
+
+		el.addEventListener('touchstart', onStart, { passive: true });
+		el.addEventListener('touchend', onEnd, { passive: true });
+		el.addEventListener('touchcancel', onCancel, { passive: true });
+
+		return function unbind() {
+			el.removeEventListener('touchstart', onStart);
+			el.removeEventListener('touchend', onEnd);
+			el.removeEventListener('touchcancel', onCancel);
+		};
+	};
+
 	window.appSetDark = setDark;
+	window.appSyncThemeToggles = function () { syncAllToggles(root.classList.contains('dark')); };
 
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 	else init();

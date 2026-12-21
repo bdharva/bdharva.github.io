@@ -115,8 +115,8 @@ Styles form a three-level stack. Each level builds only on the ones below it.
 
 | Level | File | Contents |
 |---|---|---|
-| 1. Tokens | `_sass/_tokens.sass` | the CSS custom properties of `DESIGN_SYSTEM.md` §5 (colors, ink ladder, type, radii, shadows, motion, gutter), plus text roles, with light values on `:root` and dark on `html.dark`. Loaded by both the site and apps. |
-| 2. App layer | `_sass/_apps-layer.sass` → `/css/apps.css` | Shared app elements: app base, header, buttons, segmented, switch, fields, search, tags and badges, info modal, popover, toast, app shell and panels, hub gallery. |
+| 1. Tokens | `_sass/_tokens.scss` | the CSS custom properties of `DESIGN_SYSTEM.md` §5 (colors, semantic status triad, ink ladder, type, radii, shadows, motion, gutter), plus text roles, with light values on `:root` and dark on `html.dark`. Loaded by both the site and apps. |
+| 2. App layer | `_sass/_apps-layer.sass` → `/css/apps.css` | Shared app elements: app base, touch ergonomics, header + `.app-header-back`, calm `.app-nav`/`.app-steps`, flat `.app-group`/`.app-list-row`, 3-tier status (`.sdot`/`.status-pill`/`.status-line`), buttons, compact `.segmented`, dual-shape `.switch`, fields, search, tags/badges, info modal, adaptive `.app-sheet`, popover, toast, app shell + `.app-split`/`.is-media`, `.review-deck` + `.app-dock`, hub gallery. |
 | 3. App | `app.css` in the dev repo | Only what is truly specific to one app. |
 
 The site itself is `/css/styles.css` = tokens + reset + site dark overrides + base + site components. Apps never load it: its page-level rules (`body` flex, heading sizes, justified paragraphs) would fight app layouts.
@@ -128,7 +128,7 @@ The site itself is `/css/styles.css` = tokens + reset + site dark overrides + ba
 
 **Promotion**
 - An element that appears in a **second** app moves from that app's CSS into `_apps-layer.sass`.
-- An app-layer element that matches a site element moves into `_tokens.sass`, or into a shared base.
+- An app-layer element that matches a site element moves into `_tokens.scss`, or into a shared base.
 - Record each move in `DESIGN_SYSTEM.md` §9 ("Apps layer"), so the next app starts from the current set.
 - Changes to the app layer go through a reviewed PR: they reach every app at once.
 
