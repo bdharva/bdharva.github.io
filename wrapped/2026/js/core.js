@@ -1,6 +1,14 @@
 // Shared helpers: formatting, icons, preferences (theme, clean, sound), tooltips, project lookups, screenshot frames.
 const Q = new URLSearchParams(location.search);
 const EXPORT = Q.has('export');
+// The visible screen height, measured. iOS browsers report a too-tall window on first load (before their toolbars
+// settle), so anything sized to the window or pinned to its bottom lands off screen until a rotation. Measure the
+// visual viewport instead, and again whenever it changes.
+const setVH = () => document.documentElement.style.setProperty('--vh', Math.round(window.visualViewport?.height || innerHeight) + 'px');
+setVH();
+addEventListener('resize', setVH); window.visualViewport?.addEventListener('resize', setVH);
+addEventListener('orientationchange', () => setTimeout(setVH, 300));
+addEventListener('load', () => { setVH(); setTimeout(setVH, 400); });
 const TITLE = 'AI Psychosis';  // the deck's name; '' for a plain "Wrapped"
 
 const fmt = n => Math.round(n).toLocaleString('en-US');
@@ -20,7 +28,8 @@ const PREF = {
   set(k, v) { try { localStorage.setItem('wrapped.' + k, JSON.stringify(v)); } catch {} },
 };
 const state = {
-  clean: Q.has('clean'),  // the clean version is a URL option now (?clean); the header toggle is gone
+  clean: Q.has('clean'),
+  // the clean version is a URL option now (?clean); the header toggle is gone
   theme: 'dark',  // one look: the dark base and each card's own color (the light theme is retired)
   sound: !EXPORT && PREF.get('sound', false),
 };
@@ -44,15 +53,43 @@ let tipId = 0;
 const TIPS = {};
 const tipAttr = html => { const id = 't' + (tipId++); TIPS[id] = html; return `data-tip="${id}" tabindex="-1"`; };
 function wireTips(root, tip) {
-  root.addEventListener('mousemove', e => {
-    const t = e.target.closest('[data-tip]');
-    if (!t) return tip.classList.remove('show');
-    tip.innerHTML = TIPS[t.dataset.tip];
-    tip.classList.add('show');
-    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.max(8, e.clientY - tip.offsetHeight - 12);
+  let active = null, lastPointer = 'mouse';
+  const place = (cx, cy) => {
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const x = Math.max(8, Math.min(cx + 14, innerWidth - w - 8));
+    let y = cy - h - 12;
+    if (y < 8) y = cy + 16;
+    y = Math.max(8, Math.min(y, innerHeight - h - 8));
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  };
+  const showTip = (t, cx, cy) => {
+    tip.innerHTML = TIPS[t.dataset.tip];
+    tip.hidden = false;
+    tip.classList.add('show');
+    place(cx, cy);
+    active = t;
+  };
+  const hideTip = () => { tip.classList.remove('show'); active = null; };
+  root.addEventListener('pointerup', e => { lastPointer = e.pointerType || 'mouse'; }, { passive: true });
+  root.addEventListener('mousemove', e => {
+    if (lastPointer === 'touch' || matchMedia('(pointer: coarse)').matches) return;
+    const t = e.target.closest('[data-tip]');
+    if (!t) return hideTip();
+    showTip(t, e.clientX, e.clientY);
   });
-  root.addEventListener('mouseleave', () => tip.classList.remove('show'));
+  root.addEventListener('mouseleave', hideTip);
+  root.addEventListener('click', e => {
+    const isTouch = lastPointer === 'touch' || e.pointerType === 'touch' || matchMedia('(pointer: coarse)').matches;
+    if (!isTouch) return;
+    const t = e.target.closest('[data-tip]');
+    if (!t) return hideTip();
+    if (active === t && tip.classList.contains('show')) return hideTip();
+    const r = t.getBoundingClientRect();
+    showTip(t, e.clientX || (r.left + r.width / 2), e.clientY || r.top);
+  });
+  document.addEventListener('click', e => {
+    if (active && !root.contains(e.target)) hideTip();
+  });
 }
 
 // ---- icons (24px stroke)
@@ -73,6 +110,7 @@ const ICON = {
   expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   story: '<rect x="6" y="3" width="12" height="18" rx="2.5"/>', stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  shuffle: '<path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 3.8c1.1 1.6 2.3 2.6 4.3 2.6H21M3 17h3.5c1.4 0 2.4-.5 3.2-1.3M14.3 8.3c.8-.8 1.8-1.3 3.2-1.3H21M18 4l3 3-3 3M18 14l3 3-3 3"/>',
   replay: '<path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7"/><path d="M4 4v4.7h4.7"/>',
 };
 const icon = (k, size = 24) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;

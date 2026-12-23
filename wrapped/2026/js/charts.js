@@ -115,7 +115,7 @@ function labSeries(metric, { split = true } = {}) {
 const SURFACES = [
   { key: 'cursor', name: 'Cursor', color: 'var(--o1)' },
   { key: 'mac', name: 'Local CLI', color: 'var(--o2)' },
-  // Same door, new tool: the Mac reached claudetop via Terminal + mosh, then cmux (build.py CMUX).
+  // Same door, new tool: the Mac reached the garage laptop via Terminal + mosh, then cmux (build.py CMUX).
   // One door (the garage MacBook), two seats. Desktop: Terminal + mosh, then cmux (build.py CMUX). Phone: Termius.
   { key: 'ct-mac', keys: ['ct-mac', 'ct-cmux'], name: 'Remote CLI', color: 'var(--o3)' },
   { key: 'ct-phone', name: 'Termius', color: 'var(--o4)', seat: true },

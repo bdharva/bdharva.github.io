@@ -33,6 +33,8 @@ function prepSync(el, c) {
   el.querySelectorAll('.sync-item').forEach(x => x.classList.remove('sync-item', 'up'));
   el.querySelectorAll('.rise.up').forEach(x => x.classList.remove('up'));
   const s = span(c);
+  // Playing, each part of a slide comes in on its line (paced so every step holds); the outro's parts also wait
+  // for the bubble swirl to clear. Clicking through, slides come in whole.
   if (!s?.reveal || !P.playing) return;
   const rises = [...el.querySelectorAll('.rise')], own = new Map(), items = [];
   s.reveal.forEach(e => {
@@ -42,7 +44,8 @@ function prepSync(el, c) {
     const it = e.has != null ? all.find(x => x.textContent.includes(e.has)) : all[e.n || 0];
     if (it) { it.classList.add('sync-item'); items.push([it, e.at]); }
   });
-  P.sync = pace([...rises.map(r => [r, own.get(r) ?? 0]), ...items], P.durs[P.idx], s.reveal.filter(e => e.hit).map(e => e.at), s.swirl || 0);
+  const list = [...rises.map(r => [r, own.get(r) ?? 0]), ...items];
+  P.sync = pace(list, P.durs[P.idx], s.reveal.filter(e => e.hit).map(e => e.at), s.swirl || 0);
   el.classList.add('sync');
 }
 // Reveals keep the cue sheet's order (things cued together stay together) but are re-spaced across the
@@ -81,7 +84,28 @@ function pace(list, dur, hits = [], floor = 0) {
     return st.xs.map(x => [x, at]);
   });
 }
+// while a card waits on its next line, three dots sit where that line will land (so you hold on, not tap ahead);
+// only in a real wait: not right after a reveal, not just before one, never in an export or over the break grid
+const more = Object.assign(document.createElement('div'), { className: 'nextdots', innerHTML: '<i></i><i></i><i></i>' });
+more.setAttribute('aria-hidden', 'true'); document.body.append(more);
+function runMore(el) {
+  let on = false;
+  if (P.sync && P.playing && !EXPORT) {
+    const t = P.elapsed; let next = null, prev = 0;
+    for (const [x, at] of P.sync) { if (at > t) { if (!next || at < next[1]) next = [x, at]; } else prev = Math.max(prev, at); }
+    if (next && t - prev > 700 && next[1] - t > 500) {
+      const r = next[0].getBoundingClientRect();
+      if (r.width && r.top > 0 && r.top < innerHeight - 90) {
+        on = true;
+        more.style.transform = `translate(${Math.round(r.left)}px, ${Math.round(r.top + Math.min(r.height, 30) / 2 - 4)}px)`;
+        more.style.color = el.style.getPropertyValue('--acc');
+      }
+    }
+  }
+  more.classList.toggle('on', on);
+}
 function runSync(el) {
+  runMore(el);
   if (!P.sync) return;
   P.sync.forEach(([x, at]) => x.classList.toggle('up', P.elapsed >= at));
   // counters count up from their own reveal
@@ -91,32 +115,52 @@ function runSync(el) {
 
 // ---- the break grid: the app videos in a grid that reshuffles every two bars, for the song's
 // instrumental break (playing with a song only). It covers the card until `grid` ms, then clears.
+// while the break grid fills the screen, the header steps aside (its text would print over the tiles)
+const gridChrome = () => document.body.classList.toggle('gridup', !!P.els[P.idx]?.querySelector('.vgrid:not([hidden])'));
 function grid(el, c, ms) {
   const s = span(c); let w = el.querySelector('.vgrid');
-  if (!s?.grid || !P.sync) { if (w) { w.hidden = true; w.querySelectorAll('video').forEach(v => v.pause()); } return; }
+  if (!s?.grid || !P.playing || !SONG) { if (w) { w.hidden = true; w.querySelectorAll('video').forEach(v => v.pause()); } return; }
   if (!w) w = buildGrid(el);
   if (!w) return;
-  const T = s.grid, tiles = [...w.children], n = tiles.length, show = ms < T;
-  if (w.hidden === show) { w.hidden = !show; tiles.forEach(t => { const v = t.querySelector('video'); if (v && !EXPORT) show ? v.play().catch(() => {}) : v.pause(); }); }
-  if (!show) return;
-  const W = el.clientWidth, H = el.clientHeight, cols = W > H ? 4 : 2, rows = Math.ceil(n / cols), g = Math.round(Math.min(W, H) * 0.02);
-  const cw = (W - g * (cols + 1)) / cols, ch = Math.min((H - g * (rows + 1)) / rows, cw * 0.625), top = (H - rows * ch - g * (rows - 1)) / 2;
-  // every two bars, three pairs of tiles trade places (a fixed sequence, so a scrub lands the same)
-  const bar = 4 * 60000 / (SONG.bpm || 120), turn = Math.floor(ms / (2 * bar)), slot = [...Array(n).keys()];
-  for (let j = 1; j <= turn; j++) for (let q = 0; q < 3; q++) { const a = (j * 7 + q * 5) % n, b = (j * 11 + q * 3 + 1) % n; [slot[a], slot[b]] = [slot[b], slot[a]]; }
+  const T = s.grid, tiles = [...w.children], show = ms < T;
+  if (w.hidden === show) w.hidden = !show;
+  if (!show) { tiles.forEach(t => t.querySelector('video').pause()); return; }
+  // Laid out fresh every frame from the card's current size, so a resize or rotation mid-break just reflows
+  // (portrait 2×3, landscape 4×3). Every two bars two pairs of tiles trade places and two tiles hand their slot
+  // to captures not yet on screen, so the whole pool cycles through, not just the first screenful.
+  const W = el.clientWidth, H = el.clientHeight, cols = W > H ? 4 : 2, n = Math.min(tiles.length, cols * 3), rows = Math.ceil(n / cols);
+  const g = Math.round(Math.min(W, H) * 0.02), cw = (W - g * (cols + 1)) / cols, ch = Math.min((H - g * (rows + 1)) / rows, cw * 0.625), top = (H - rows * ch - g * (rows - 1)) / 2;
+  const bar = 4 * 60000 / (SONG.bpm || 120), turn = Math.floor(ms / (2 * bar)), order = w._order;
+  const at = order.slice(0, n); let q = n;  // at[slot] = tile index; q walks the rest of the shuffled pool
+  for (let j = 1; j <= turn; j++) {
+    for (let k = 0; k < 2; k++) { const a = (j * 7 + k * 5) % n, b = (j * 11 + k * 3 + 1) % n; [at[a], at[b]] = [at[b], at[a]]; }
+    if (order.length > n) for (let k = 0; k < 2; k++) { while (at.includes(order[q % order.length])) q++; at[(j * 5 + k * 3) % n] = order[q++ % order.length]; }
+  }
+  const slotOf = new Map(at.map((t, slot) => [t, slot]));
   tiles.forEach((t, i) => {
-    const cell = slot[i], x = g + (cell % cols) * (cw + g), y = top + Math.floor(cell / cols) * (ch + g);
-    const on = ms > i * 90 && ms < T - 900 + i * 40;
-    const tf = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) scale(${on ? 1 : 0.6})`;
-    if (t.style.transform !== tf) { t.style.width = cw + 'px'; t.style.height = ch + 'px'; t.style.transform = tf; t.style.opacity = on ? 1 : 0; }
+    const slot = slotOf.get(i), v = t.querySelector('video');
+    if (slot === undefined) {  // off screen: fade out where it stood
+      if (t._on) { t._on = false; t.style.opacity = 0; t.style.transform = (t._xy || '') + ' scale(0.6)'; v.pause(); }
+      return;
+    }
+    const x = g + (slot % cols) * (cw + g), y = top + Math.floor(slot / cols) * (ch + g), on = ms > slot * 90 && ms < T - 900 + slot * 40;
+    const xy = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`, tf = `${xy} scale(${on ? 1 : 0.6})`, sz = `${cw.toFixed(0)}x${ch.toFixed(0)}`;
+    if (!t._on && on && t._xy !== xy) { t.style.transition = 'none'; t.style.transform = xy + ' scale(0.6)'; t.offsetWidth; t.style.transition = ''; }  // a newcomer grows in at its own slot
+    if (t.style.transform !== tf || t._sz !== sz) { t.style.width = cw + 'px'; t.style.height = ch + 'px'; t._sz = sz; t.style.transform = tf; t.style.opacity = on ? 1 : 0; }
+    t._xy = xy;
+    if (on && !t._on && !EXPORT) { v.preload = 'auto'; v.play().catch(() => {}); }
+    if (!on && t._on) v.pause();
+    t._on = on;
   });
 }
 function buildGrid(el) {
   const keys = [...new Set(P.cards.filter(x => x.gallery).flatMap(x => x.gallery))].filter(k => !proj(k).blur && proj(k).video);
   if (!keys.length) return null;
-  const n = Math.min(keys.length, el.clientWidth > el.clientHeight ? 12 : 6);
   const w = document.createElement('div'); w.className = 'vgrid'; w.hidden = true; w.setAttribute('aria-hidden', 'true');
-  w.innerHTML = keys.slice(0, n).map(k => `<div class="tile"><video src="/assets/wrapped/2026/media/${proj(k).video}.mp4" poster="/assets/wrapped/2026/shots/${proj(k).video}-v.jpg" muted loop playsinline preload="${el.classList.contains('on') ? 'auto' : 'none'}"></video></div>`).join('');
+  w.innerHTML = keys.map(k => `<div class="tile"><video src="/assets/wrapped/2026/media/${proj(k).video}.mp4" poster="/assets/wrapped/2026/shots/${proj(k).video}-v.jpg" muted loop playsinline preload="none"></video></div>`).join('');
+  // a fresh shuffle of every capture, shipped and internal alike, each time the grid is built (fixed after that, so a scrub lands the same)
+  const o = [...keys.keys()]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  w._order = o;
   el.appendChild(w);
   return w;
 }
@@ -125,7 +169,7 @@ function buildGrid(el) {
 // out before the text starts. Runs only in sync (playing with a song); time is the card's own clock.
 function swirl(el, c, ms) {
   const s = span(c); let w = el.querySelector('.swirl');
-  if (!s?.swirl || !P.sync) { if (w) w.hidden = true; return; }
+  if (!s?.swirl || !P.playing || !SONG) { if (w) w.hidden = true; return; }
   if (!w) {
     const keys = [...new Set(P.cards.filter(x => x.gallery).flatMap(x => x.gallery))].filter(k => !proj(k).blur && proj(k).shot);
     if (!keys.length) return;
@@ -236,12 +280,14 @@ function render(keep = true) {
 
 // ---- showing a card
 function show(i, { silent = false, at = 0 } = {}) {
+  const keep = P.keep && P.els[((i % P.els.length) + P.els.length) % P.els.length]?.id === 'c-cover';  // starting from the cover: it holds still
   P.idx = ((i % P.els.length) + P.els.length) % P.els.length;  // wraps: past the last card is the cover
-  P.elapsed = at; P.last = performance.now();
+  P.elapsed = at; P.last = performance.now(); P.resume = null;
   const el = P.els[P.idx], c = P.cards[P.idx], k = colors(c);
-  P.els.forEach((e, j) => { if (j !== P.idx) { e.classList.remove('on'); e.querySelectorAll('video').forEach(v => v.pause()); } });
+  P.els.forEach((e, j) => { if (j !== P.idx || !keep) e.classList.remove('still'); if (j !== P.idx) { e.classList.remove('on'); e.querySelectorAll('video').forEach(v => v.pause()); } });
   // restart entrance animations
-  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  if (keep) el.classList.add('still', 'on');  // no fade and no entrance replay: only the picks fade out
+  else { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
   el.scrollTop = 0;
   fit(el);
   // images change the height once they load: fit again then
@@ -258,11 +304,12 @@ function show(i, { silent = false, at = 0 } = {}) {
   gallery(el, c.gallery ? Math.min(c.gallery.length - 1, stepAt(c, at, P.durs[P.idx])) : 0, true);
   prepSync(el, c);
   swirl(el, c, at); lead(el, c, at);
-  grid(el, c, at);
-  { const j = (P.idx + 1) % P.els.length, nx = P.els[j]; if (span(P.cards[j])?.grid && P.sync && !nx.querySelector('.vgrid')) buildGrid(nx)?.querySelectorAll('video').forEach(v => { v.preload = 'auto'; v.load(); }); }
+  grid(el, c, at); gridChrome();
+  { const j = (P.idx + 1) % P.els.length, nx = P.els[j]; if (span(P.cards[j])?.grid && P.playing && SONG && !nx.querySelector('.vgrid')) { const w = buildGrid(nx); w && w._order.slice(0, 12).forEach(i => { const v = w.children[i].querySelector('video'); v.preload = 'auto'; v.load(); }); } }
   if (P.sync) runSync(el);
   else if (!EXPORT) animateCounts(el);
-  tip.classList.remove('show');
+  const activeTip = document.getElementById('tip');
+  if (activeTip) { activeTip.classList.remove('show'); activeTip.hidden = true; }
   if (SONG) syncSong();
   else if (!silent && state.sound) Sound.cue(P.idx, P.cards.length);
 }
@@ -301,13 +348,14 @@ function gallery(el, step, force) {
 function tick(now) {
   P.raf = requestAnimationFrame(tick);
   const dt = now - P.last; P.last = now;
-  const frozen = EXPORT || P.held || document.hidden || $('dialog[open]');
+  // (playing while the song still loads holds the clock too, so the song starts at the card's spot, not past it)
+  const frozen = EXPORT || P.held || document.hidden || $('dialog[open]') || (P.playing && SONG && state.sound && !Sound.song.ready());
   if (songOn()) {
     // the song is the clock: pause it while frozen, pick it back up from the card's spot
     if (frozen) { if (Sound.song.playing()) Sound.song.stop(); return; }
     if (P.playing && !Sound.song.playing()) syncSong();
   }
-  if (frozen) return;
+  if (frozen) { more.classList.remove('on'); return; }
   const dur = P.durs[P.idx], s = span(P.cards[P.idx]), pos = songOn() && P.playing ? Sound.song.pos() : null;
   const c = P.cards[P.idx];
   // paused on a gallery, the frame holds where you stepped it: its clock doesn't run
@@ -318,14 +366,22 @@ function tick(now) {
   if (c.gallery) gallery(P.els[P.idx], stepAt(c, P.elapsed, dur));
   runSync(P.els[P.idx]);
   swirl(P.els[P.idx], c, P.elapsed); lead(P.els[P.idx], c, P.elapsed);
-  grid(P.els[P.idx], c, P.elapsed);
+  grid(P.els[P.idx], c, P.elapsed); gridChrome();
   if (P.playing && P.elapsed >= dur) {
     if (P.idx < P.els.length - 1) show(P.idx + 1); else setPlaying(false);  // play stops at the end; only manual stepping wraps
   }
 }
 
 function setPlaying(on) {
+  // Play on a card you didn't pause partway through starts it from its top (its clock ran while it sat paused);
+  // a card you paused resumes where you paused it. A gallery keeps the frame you stepped to.
+  const fresh = on && !P.playing && P.resume !== P.idx && !P.cards[P.idx]?.gallery && P.elapsed > 0;
+  if (!on && P.playing) { P.resume = P.idx; P.resumeAt = P.elapsed; }
+  if (on && !P.playing && P.resume === P.idx) P.elapsed = P.resumeAt;
+  const first = on && !document.body.classList.contains('started');
   P.playing = on;
+  if (on) document.body.classList.add('started');  // the cover's getting-started picks go for good
+  if (fresh) { const k = P.keep; P.keep = k || first; show(P.idx, { silent: true }); P.keep = k; }  // the first play holds the cover still
   $('#play').innerHTML = icon(on ? 'pause' : 'play');
   $('#play').setAttribute('aria-label', on ? 'Pause' : 'Play');
   if (on && !state.sound) toggleSound();  // Play means listen: it turns the soundtrack on
@@ -349,7 +405,7 @@ const go = d => {
 
 // ---- input
 let down = null, holdTimer = 0;
-const interactive = e => e.target.closest('a, button, video, [data-zoom], .thumbs, table, input, select');
+const interactive = e => e.target.closest('a, button, video, [data-zoom], [data-tip], .thumbs, table, input, select');
 stage.addEventListener('pointerdown', e => {
   if (interactive(e) || e.button > 0) return;
   const m = $('#songmenu'); if (m && !m.hidden) return songMenu(false);  // a tap that closes the take menu only closes it
@@ -477,7 +533,7 @@ function songMenu(open) {
   m.hidden = !(open ?? m.hidden);
   b?.setAttribute('aria-expanded', String(!m.hidden));
 }
-async function setSong(k) {
+async function setSong(k, { quiet = false } = {}) {
   songMenu(false);
   if (!SONGS || !SONG || k === SONG.key) return;
   const S = await getSong(k);
@@ -489,9 +545,13 @@ async function setSong(k) {
   if (state.sound) await Sound.song.load(SONG.audio);
   if (was) { P.playing = true; show(P.idx); setPlaying(true); }
   else if (P.playing) syncSong();  // Play pressed while the take loaded: start it at the deck's spot
-  flash(SONG.name);
+  if (!quiet) flash(SONG.name);  // from the cover, the pick itself says which style
 }
 document.addEventListener('click', e => {
+  const start = e.target.closest?.('[data-start-song]');
+  if (start) { e.stopPropagation(); let k = start.dataset.startSong;
+    if (k === '*') { const ks = SONGS.songs.map(s => s.key).filter(x => x !== SONG?.key); k = ks[Math.floor(Math.random() * ks.length)]; }  // shuffle: any style but the current one
+    return (async () => { P.keep = true; try { await setSong(k, { quiet: true }); if (P.idx !== 0) show(0); setPlaying(true); } finally { P.keep = false; } })(); }
   const pick = e.target.closest?.('[data-song]');
   if (pick) return setSong(pick.dataset.song);
   if (!e.target.closest?.('.songmenu,[data-act="song"]')) songMenu(false);

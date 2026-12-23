@@ -15,11 +15,15 @@ function deck(D) {
   const out = [];
 
   // ---------------------------------------------------------------- cover
-  out.push({ id: 'cover', title: `${Y} ${TITLE} Wrapped`, bg: '#0b0b0b', ink: '#fff', acc: '#1ec896', solo: true,
+  // the way in (a getting-started state: it hides once anything plays): pick a style to play it with its song,
+  // let chance pick, or step through by hand. Beside the title on desktop, under it on a phone.
+  const picks = typeof SONGS !== 'undefined' && SONGS?.songs?.length > 1 && !EXPORT;
+  out.push({ id: 'cover', title: `${Y} ${TITLE} Wrapped`, bg: '#0b0b0b', ink: '#fff', acc: '#1ec896',
     copy: R(0, `<div class="label acc">Claude Code · Codex · Antigravity</div>`)
       + R(1, `<div class="hero xl mt12">${Y}</div>`)
       + R(2, `<div class="h1 acc">${TITLE ? `${esc(TITLE)}<br>` : ''}<span class="sr">Wrapped.</span><span class="pun" aria-hidden="true"><span class="pw"><i>W</i></span><span class="pr"><i class="lo">r</i><i class="up">R</i></span>apped.</span></div>`)
       + R(3, `<div class="body mt24" style="opacity:.82">Every prompt, token, and commit, Jan 1 through ${date(D.meta.through)}${D.meta.final ? '' : ' (and counting)'}.</div>`),
+    visual: picks ? R(4, `<div class="picks"><div class="label picks-h">Pick a soundtrack</div><div class="picks-row">${SONGS.songs.map(s => `<button type="button" class="pick" data-start-song="${esc(s.key)}" aria-pressed="${s.key === SONG?.key}"><span class="pick-i">${icon('play')}</span>${esc(s.name)}</button>`).join('')}<button type="button" class="pick pick-shuffle" data-start-song="*" title="Play a random style"><span class="pick-i">${icon('shuffle')}</span>Surprise me</button></div><div class="small picks-or">Or step through at your own pace: tap, swipe, or use the arrow keys.</div></div>`) : '',
     foot: '' });
 
   // ---------------------------------------------------------------- the rewind
