@@ -33,6 +33,10 @@ layout: null
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>{{ site.url }}/wrapped/2026/</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>{{ site.url }}/bracket-buddy/</loc>
     <priority>0.7</priority>
   </url>

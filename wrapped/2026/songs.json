@@ -1,0 +1,29 @@
+{
+ "default": "rap",
+ "songs": [
+  {
+   "key": "rap",
+   "name": "Country Rap",
+   "style": "Southern country rap",
+   "file": "songs/rap.json"
+  },
+  {
+   "key": "reddirt",
+   "name": "Red Dirt",
+   "style": "Classic red dirt country, honky-tonk shuffle",
+   "file": "songs/reddirt.json"
+  },
+  {
+   "key": "dancehall",
+   "name": "90s Country",
+   "style": "90s country dance hall, steel guitar and line-dance shuffle",
+   "file": "songs/dancehall.json"
+  },
+  {
+   "key": "banjo",
+   "name": "Banjo",
+   "style": "Old-time Appalachian string band, clawhammer banjo",
+   "file": "songs/banjo.json"
+  }
+ ]
+}

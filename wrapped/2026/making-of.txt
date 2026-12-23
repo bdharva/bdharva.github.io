@@ -1,0 +1,84 @@
+# How to make your own AI-coding Wrapped (a guide for your agent)
+
+This is how "AI Psychosis Wrapped 2026" was made: a Spotify-Wrapped-style year in review of one person's AI coding, set to an AI-generated country song in four styles. It's written for a coding agent to follow with its person. The agent does the building. The person makes the calls: what to show, what to cut, what sounds right, and what's private. Expect a few days and a few hundred prompts. Most of that time goes into judgment, not code.
+
+As of 2026-12-21: 8 days, about 270 prompts, 103 commits, and 70 song takes. The videos are coming soon.
+
+## 0. Ground rules before you touch any data
+
+- **Privacy first.** Session logs hold raw prompts, and raw prompts hold secrets: credentials, drafts, and client names. Build the deck from counts, dates, and durations only. Quote a prompt only if the person hand-picks it, and check it against the data at build time.
+- **Agree on what stays unnamed.** Make a list of the projects that must never be named or shown, and add a leak check that fails the build if one appears.
+- **Everything shown is real.** No simulated data. Anything derived (an estimated cost, say) says that it's derived.
+- **Write the rules down** in the project's `CLAUDE.md` or `AGENTS.md`, so every session and every agent follows them.
+
+## 1. Gather the year
+
+Find every place the person's prompts live: Claude Code (`~/.claude/projects/*/*.jsonl`), Codex (`~/.codex/sessions`), Antigravity, Cursor, and any other machines they use. Write a collector that reduces each source to per-prompt records: timestamp, agent, project, machine, length, and token usage. Keep the raw text out of the output.
+
+Then decide what counts. A "prompt" here is a message the person sent, minus slash commands, shell passthroughs, tool results, and injected system text. Write the definition into the liner notes.
+
+Logs have gaps. Claude Code keeps only about 30 days, for example. Measure a rate where you do have data (cost per prompt, say) and label any month estimated from it.
+
+## 2. Mock up in parallel, then converge
+
+Give the same brief to two or three different agents and let each build a first draft independently. They will disagree in useful ways. Then pick one base. Write a short catalogue of what to bring over from the others, item by item, with the reason and the size of each. Merge those deliberately rather than all at once.
+
+## 3. Shape the deck
+
+The deck is plain static HTML, CSS, and JS over one `data.json`. A build script recomputes it, and a reload picks up changes. One function per card. The cards that earned their place:
+
+- headline totals;
+- a calendar heatmap;
+- time-of-day and weekday patterns;
+- the biggest day;
+- the projects shipped, with real screenshots and screen recordings;
+- spend at list prices;
+- models and tools;
+- a few hand-picked quotes;
+- a closing summary.
+
+Rules that kept it good:
+
+- **Big type goes to the specific thing**, the project or the stat, not the section header.
+- **No repeats.** The same phrase or stat never appears on two adjacent cards.
+- **Side-by-side halves match** in structure and size.
+- **No clutter footnotes.** Method goes in an info panel.
+- **Audit every change** at three sizes (desktop 1920×1080, laptop 1440×900, phone 390×844) with a headless-browser script. It flags overflow, clipped or tiny text, overlap, and leaks. Then look at the screenshots, not just the report.
+- **Commit as you go**, so every iteration can be rolled back.
+
+The person's job in this phase is to react. "This card is boring." "Too many numbers here." "That quote is weak." "This transition is distracting." Most of the hundreds of prompts look like that, and they're what make it good.
+
+## 4. The song
+
+1. **Lyrics first.** Write lyrics about the person's year from the real numbers and projects, then iterate in drafts. Treat the person's notes on individual lines as the source of truth.
+2. **Try many styles.** Generate takes across several style prompts. Here that was 17 concepts and 70 takes.
+3. **Keep a studio.** A small local web app lists every take under its concept: the exact style prompt, the exact words sent, and the person's verdict (keeper, maybe, or no) plus timestamped notes. Listening and judging takes is the slow part. Make it easy.
+4. **Narrow to finalists**, then cover or extend the keepers to land new lyric drafts. Never assume a take sings the new words: listen and check each changed line.
+5. **Map each final take.** Use word-level lyric alignment plus downbeats from audio analysis. Write a cue file per take that says which card plays during which line, so the deck turns over on the vocal.
+
+## 5. Sync the deck to the music
+
+- The cards change on the lyric lines, cut on the first sung word (many lines start on a pickup, a beat before the bar). Within a card, each part comes in on its own line, paced so every step holds long enough to read. Without that the deck felt static. With effects on every word it read as noise.
+- Save motion for a few set pieces: a cover that pulses on the beat, a grid of app recordings during the instrumental break, and a swirl into the last card.
+- Stepping through by hand stays silent and works at your own pace.
+- Test the timing by listening, not by reading cue files.
+
+## 6. Videos (coming soon)
+
+Each song gets a music video, directed scene by scene against the song, with the recording as the clock. Lessons so far:
+
+- Make the big choices in cheap forms first: the look on one location, then stills cut against the song, and then motion.
+- Give the video tool one subject per reference picture, a description of what each picture shows, and scale cues (how tall each character is against the others and the set).
+- Record every correction as a rule with a scope (one shot, one set, the whole film), so it carries forward.
+- Every paid generation is the person's call, at a quoted price.
+
+## 7. Publish
+
+- Build a public copy that trims the data to what the cards show and aliases private projects, then run the leak check again on the output.
+- Give it a link-preview image, and write one tagline used everywhere.
+- Preview on the real devices (phones, tablets, and rotation) before going live. Desktop emulation misses some mobile browser behavior.
+- Ship only when the person says so.
+
+## What it took
+
+Mock-ups (Dec 14): three agents and one brief. Convergence and shaping (Dec 15 to 21): about 250 prompts and 103 commits. The song: 5 lyric drafts, 17 concepts, 70 takes, 52 judged by ear, and 33 timestamped notes. The videos: coming soon. The AI did the typing. The taste, the cuts, and the thousand small "no, not like that"s were human.
