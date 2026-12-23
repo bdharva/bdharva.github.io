@@ -42,7 +42,7 @@
   @keyframes wsp-up { to { opacity: 1; transform: none; } }
   .wsp-label { font: 600 12px/1.3 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); }
   .wsp-title { margin: 12px 0 0; font-weight: 850; font-size: clamp(44px, 12vw, 60px); line-height: 1.02; letter-spacing: -.03em; color: #fff; }
-  .wsp-body { margin: 24px 0 0; font-weight: 500; font-size: 17px; line-height: 1.36; max-width: 30ch; opacity: .82; }
+  .wsp-body { margin: 24px 0 0; font-weight: 500; font-size: 17px; line-height: 1.36; max-width: 30ch; opacity: .82; text-align: left; hyphens: manual; }  /* the site's paragraphs justify: not here */
   .wsp-acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
   .wsp-btn { display: inline-flex; align-items: center; gap: 7px; padding: 12px 18px; border: 0; border-radius: 99px; cursor: pointer;
     font: 700 15px/1 "DM Sans", system-ui, sans-serif; color: #fff; background: color-mix(in srgb, #fff 14%, transparent); transition: background .2s ease; }
@@ -90,7 +90,7 @@
     + '<div class="wsp-copy"><div class="wsp-label">bdharva · 2026</div>'
     + '<h1 class="wsp-title" aria-label="AI Psychosis Wrapped">AI Psychosis<br><span class="wsp-word" aria-hidden="true">'
     + '<span class="wsp-w"><i>W</i></span><span class="wsp-r"><i class="lo">r</i><i class="up">R</i></span>apped.</span></h1>'
-    + '<p class="wsp-body">A year of AI coding (as told by an AI-generated song).</p>'
+    + '<p class="wsp-body">A year of AI coding (as told by an AI‑generated song).</p>'
     + '<div class="wsp-acts"><button class="wsp-btn go" type="button">' + gift + 'Open it</button><button class="wsp-btn skip" type="button">Not now</button></div></div>';
   var style = document.createElement('style'); style.textContent = css;
   document.head.appendChild(style);
