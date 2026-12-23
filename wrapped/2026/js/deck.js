@@ -129,7 +129,7 @@ function deck(D) {
   if (tp && proj('panels').sketch) {
     out.push({ id: 'tulpa', title: 'Tulpa', bg: '#111', ink: '#fff', acc: '#1ec896', chart: true,
       copy: R(0, `<div class="label acc">Your marathon</div>`) + R(1, `<div class="h1 mt12">It started on a whiteboard.</div>`)
-        + R(2, `<div class="body mt16">The first sketch was on ${date(tp.first)}. Now it’s your notes, reminders and voice memos, and most of your AI use.</div>`)
+        + R(2, `<div class="body mt16">The first sketch was on ${date(tp.first)}. Now it’s your notes, reminders, and voice memos, and most of your AI use.</div>`)
         + R(3, `<div class="stats mt24">
           <div class="stat"><b class="acc">${fmt(tp.prompts)}</b><span>prompts</span></div>
           <div class="stat"><b class="acc">${fmt(tp.commits)}</b><span>commits</span></div></div>`),
