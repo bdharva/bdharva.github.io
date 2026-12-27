@@ -1090,7 +1090,7 @@ layout: null
         <a class="more" href="#playoff/s-mu-field">Full live title odds &amp; champion profile<i data-lucide="arrow-right"></i></a>
       </article>
       <aside class="story wire" data-go="playoff/s-mu-committee">
-        <div class="kicker"><i data-lucide="sparkles"></i><span id="f-r1-kicker">Quarterfinal dispatch</span></div>
+        <div class="kicker"><i data-lucide="sparkles"></i><span id="f-r1-kicker">Playoff dispatch</span></div>
         <h3 class="hl" id="f-r1-hl"></h3>
         <p class="dek" id="f-r1-dek"></p>
         <div id="f-r1"></div>
@@ -1119,7 +1119,7 @@ layout: null
         <a class="more" href="#bowls/final" id="f-nb-more" onclick="event.stopPropagation()">All completed bowls<i data-lucide="arrow-right"></i></a>
       </article>
       <article class="story" data-go="bowls/up">
-        <div class="kicker"><i data-lucide="tv"></i>Up next · bowls worth watching</div>
+        <div class="kicker"><i data-lucide="tv"></i><span id="f-bowl-kicker">Up next · bowls worth watching</span></div>
         <h3 class="hl" id="f-bowl-hl"></h3>
         <p class="dek" id="f-bowl-dek"></p>
         <div id="f-bowls"></div>
@@ -1967,11 +1967,12 @@ function drawTitleOdds(svg, W) {
   txt({ x: 18, y: m.t - 8, "text-anchor": "end", "font-size": 8.5, fill: C.ink35 }, "SD", svg);
   txt({ x: 46, y: m.t - 8, "font-size": 8.5, fill: C.ink35 }, "TEAM", svg);
   if (!narrow) txt({ x: m.l - 12, y: m.t - 8, "text-anchor": "end", "font-size": 8.5, fill: C.ink35 }, "FPI+", svg);
-  if (narrow && T12.length >= 2) {
+  if (narrow && T12.length > 2) {
     const sum2 = titleOf(T12[0]) + titleOf(T12[1]);
     txt({ x: W - 2, y: m.t - 8, "text-anchor": "end", "font-size": 9.5, "font-weight": 700, fill: C.accentText }, `${pct(sum2)} TOP-2 COMBINED`, svg);
   }
-  const ticks = [0, 0.1, 0.2, 0.3, 0.4].filter(v => v <= vmax + 0.001);
+  const step = Math.ceil(vmax * 10 / (narrow ? 4 : 8));
+  const ticks = Array.from({ length: Math.floor(vmax * 10 / step) + 1 }, (_, i) => i * step / 10);
   ticks.forEach(v => {
     el("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, stroke: v === 0 ? C.axis : C.grid, "stroke-width": 1 }, svg);
     txt({ x: x(v), y: H - 6, "text-anchor": "middle", "font-size": 9.5, fill: C.ink35 }, pct(v), svg);
@@ -2010,7 +2011,7 @@ function drawTitleOdds(svg, W) {
     bindTip(grp, `<b>#${t.seed12} ${t.name}</b> · FPI+ #${t.fpi_rk} (${t.rec})<br>Live title odds: <b>${pct(val, 1)}</b>${deltaTxt}<br>${pf.why || ""}`);
     if (g) grp.addEventListener("click", e => { e.stopPropagation(); location.hash = `playoff/${g.gid}`; });
   });
-  if (!narrow && T12.length >= 2) {
+  if (!narrow && T12.length > 2) {
     const bx = W - 64, y1 = m.t + 6, y2 = m.t + rowH * 2 - 6, yMid = (y1 + y2) / 2;
     const sum2 = titleOf(T12[0]) + titleOf(T12[1]);
     el("path", { d: `M${bx - 7},${y1} H${bx} V${y2} H${bx - 7}`, fill: "none", stroke: C.accent, "stroke-width": 1.4 }, svg);
@@ -2032,7 +2033,7 @@ function drawPostScatter(svg, W, { bowlsOnly = false, compact = false } = {}) {
   const pts = done.map(g => {
     const pWin = g.fav_won ? g.p_fav : (1 - g.p_fav);
     const margin = Math.max(0, (g.winner_score || 0) - (g.loser_score || 0));
-    const isLatest = MSUM.latest_date && new Date(g.date).toLocaleDateString("en-CA", { timeZone: "America/New_York" }) === MSUM.latest_date;
+    const isLatest = muDay(g.date) === muDay(done[done.length - 1].date);
     return { g, pWin, margin, isLatest, upset: !!g.upset, favWon: !!g.fav_won };
   });
   const xMin = 0.20, xMax = 0.96, yMax = Math.max(55, Math.ceil((Math.max(...pts.map(p => p.margin)) + 7) / 10) * 10);
@@ -3157,7 +3158,12 @@ function renderBracket(targetId) {
   const cfp = MU.games.filter(g => g.cfp);
   const byRound = r => cfp.filter(g => g.round === r).sort((a, b) => a.date.localeCompare(b.date));
   const r1All = byRound("First Round"), qfAll = byRound("Quarterfinal"), sfAll = byRound("Semifinal"), ncAll = byRound("National Championship");
-  const qfOrder = [1, 4, 2, 3];
+  // The earlier semifinal can be on either side of the bracket.
+  const firstPair = [1, 4].map(s => qfAll.find(g => g.bye_seed === s)?.winner_id).filter(Boolean);
+  const reversed = sfAll.length === 2 && (
+    [sfAll[1].home_id, sfAll[1].away_id].some(id => firstPair.includes(id)) ||
+    [sfAll[0].home_id, sfAll[0].away_id].some(id => id && qfAll.some(g => g.winner_id === id) && !firstPair.includes(id)));
+  const qfOrder = reversed ? [2, 3, 1, 4] : [1, 4, 2, 3];
   const byeSeed = g => g.bye_seed || (g.bye && MT[g.bye] ? MT[g.bye].seed : Math.min(MT[g.home_id]?.seed || 99, MT[g.away_id]?.seed || 99));
   const qfOrdered = qfOrder.map(s => qfAll.find(g => byeSeed(g) === s)).filter(Boolean);
   const qfList = qfOrdered.length === qfAll.length ? qfOrdered : qfAll;
@@ -3287,21 +3293,30 @@ function muField() {
   const fits = aliveT.filter(t => ((MT[t.tid] || {}).pf || {}).tier === "fits");
   const top2 = [...aliveT].sort((a, b) => titleOf(b) - titleOf(a)).slice(0, 2);
   const S = MST._field || {};
-  set("mu-field-h", S.h || (hasLive
-    ? `${Word(aliveT.length)} teams left, ${word(fits.length)} fit the champion profile, and ${muName(top2[0].tid)} and ${muName(top2[1].tid)} win it ${pct(titleOf(top2[0]) + titleOf(top2[1]))} of the time`
-    : `${Word(fits.length)} of the 12 fit the champion profile, and ${muName(top2[0].tid)} and ${muName(top2[1].tid)} win it ${pct(titleOf(top2[0]) + titleOf(top2[1]))} of the time`));
-  set("mu-field-desc", S.desc || `${hasLive ? `Live title chances conditioned on completed playoff games, from ${X.n_sims.toLocaleString()} simulated brackets.` : `Title chances come from ${X.n_sims.toLocaleString()} simulated brackets using the rating.`} The champion profile: all ${word(P.n_champs)} champions from ${P.seasons} were top ${P.max_rk} on the rating going into the bowls (none lower than #8), top ${P.max_unit} in FPI’s offense and defense, and had ${word(P.max_losses)} losses or fewer. So were ${pct(P.other_cfp_fit)} of the other playoff teams: it rules teams out more than it picks one.`);
+  const champion = MSUM.champion_id;
+  let headline = "The playoff field";
+  if (champion) headline = `${muName(champion)} won the national championship`;
+  else if (top2.length === 2) {
+    const [a, b] = top2;
+    headline = aliveT.length === 2
+      ? `${muName(a.tid)} vs. ${muName(b.tid)} for the national title`
+      : `${Word(fits.length)} of ${word(aliveT.length)} teams ${fits.length === 1 ? "fits" : "fit"} the champion profile. ${muName(a.tid)} and ${muName(b.tid)} win ${pct(titleOf(a) + titleOf(b))} of simulations.`;
+  }
+  set("mu-field-h", champion ? headline : S.h || headline);
+  const oddsNote = champion ? "Odds show each team’s chances before the first round." :
+    `Title chances come from ${X.n_sims.toLocaleString()} simulated brackets${hasLive ? " with completed results locked in" : ""}.`;
+  set("mu-field-desc", `${oddsNote} All ${word(P.n_champs)} champions from ${P.seasons} entered bowl season in the top ${P.max_rk} of the rating and top ${P.max_unit} in both FPI offense and defense, with ${word(P.max_losses)} losses or fewer.`);
   const pc = v => v >= 0.995 ? "—" : pct(v, v < 0.01 && v > 0 ? 1 : 0);
   const maxT12 = Math.max(0.36, ...aliveT.map(t => titleOf(t)));
-  set("mu-field", `<div class="row hd"><span></span><span>Team</span><span>FPI+</span><span>Semis</span><span>Title odds</span><span>Profile</span></div>` +
+  set("mu-field", `<div class="row hd"><span></span><span>Team</span><span>FPI+</span><span>Semis</span><span>${champion ? "Pre-CFP" : "Title odds"}</span><span>Profile</span></div>` +
     T.map(t => { const pf = (MT[t.tid] || {}).pf || {}, out = hasLive && !t.alive, go = out ? (t.eliminated && t.eliminated.gid) : muNext(t.tid);
       const elimTxt = out && t.eliminated ? `Eliminated in ${t.eliminated.round.toLowerCase()} (lost ${t.eliminated.score} to ${t.eliminated.opp_name})` : "";
       const sub = [elimTxt, pf.why || ""].filter(Boolean).join(" · ");
       const tv = titleOf(t);
-      const titleCell = out ? "out" : `<span class="mu-pbar"><span class="trk"><i style="width:${Math.round(100 * tv / maxT12)}%"></i></span><span>${pct(tv, tv < 0.01 && tv > 0 ? 1 : 0)}</span></span>`;
+      const titleCell = champion ? (t.tid === champion ? `<b>Won · ${pct(t.title12, 1)}</b>` : pct(t.title12, 1)) : out ? "out" : `<span class="mu-pbar"><span class="trk"><i style="width:${Math.round(100 * tv / maxT12)}%"></i></span><span>${pct(tv, tv < 0.01 && tv > 0 ? 1 : 0)}</span></span>`;
       return `<div class="row${out ? " out" : ""}"${go ? ` data-go="playoff/${go}" style="cursor:pointer"` : ""}><span>${t.seed12}</span>` +
         `<span>${muLogo(t.tid)}${muName(t.tid)}<span class="rec">${t.rec}</span><span class="why">${sub}</span></span>` +
-        `<span>#${t.fpi_rk}</span><span>${out ? "—" : pc(semiOf(t))}</span><span>${titleCell}</span>` +
+        `<span>#${t.fpi_rk}</span><span>${semiOf(t) === 1 ? "Yes" : out ? "—" : pc(semiOf(t))}</span><span>${titleCell}</span>` +
         `<span>${pf.tier ? `<span class="mu-tier ${pf.tier}" title="${pf.why || ""}">${MU_TIER[pf.tier]}</span>` : ""}</span></div>`; }).join(""));
   document.getElementById("s-mu-field").hidden = false;
 }
@@ -3331,7 +3346,7 @@ function muCommittee() {
       const pBye = bye === g.home_id ? g.p_home : 1 - g.p_home;
       if (bye && pBye < 0.5) {
         const t = MT[bye];
-        out.push(`<b>No. ${t.seed} seed ${muName(bye)} is an underdog in its own quarterfinal.</b> FPI+ gives it ${pct(pBye)} against No. ${MT[opp].seed} ${muName(opp)} (${muBowl(g.bowl)}). ` +
+        out.push(`<b>No. ${t.seed} seed ${muName(bye)} ${g.completed ? "was" : "is"} an underdog in its own quarterfinal.</b> FPI+ ${g.completed ? "gave" : "gives"} it ${pct(pBye)} against No. ${MT[opp].seed} ${muName(opp)} (${muBowl(g.bowl)}). ` +
           `FPI+ ranks ${muName(bye)} #${t.fpi.adj_rk}${t === lowBye ? ", the lowest of the four bye teams" : ""}; the committee seeded it #${t.cfp} at ${muRec(t)}.`);
       }
     }
@@ -3382,7 +3397,7 @@ function muIndex(tab, filterAnchor) {
   renderBracket("mu-bracket");
   const cfpUp = cfp.filter(g => !g.completed && (g.home_id && g.away_id || g.bye));
   const cfpDone = cfp.filter(g => g.completed).sort((a, b) => b.date.localeCompare(a.date));
-  const upHead = cfpUp.length ? `${MSUM.current_round || "Up next"} scouting reports (${cfpUp.length})` : "";
+  const upHead = `Upcoming playoff games (${cfpUp.length})`;
   set("mu-cfp", cfpUp.length
     ? `<div class="list-head" style="margin-top:0">${upHead}</div>${cfpUp.map(row).join("")}`
     : (cfpDone.length ? `<div class="list-head" style="margin-top:0">Completed playoff games (${cfpDone.length})</div>${cfpDone.map(row).join("")}` : ""));
@@ -3394,7 +3409,7 @@ function muIndex(tab, filterAnchor) {
   const nextB = bUp[0];
   const nextIsToday = nextB && new Date(nextB.date).toLocaleDateString("en-CA", { timeZone: "America/New_York" }) === B.generated;
   const nextLine = nextB ? `Next kickoff: <b>${nextIsToday ? "Tonight" : muDay(nextB.date)} ${time(nextB.date)} ET</b> (${muName(nextB.away_id)}–${muName(nextB.home_id)})` : `All ${bowls.length} bowls complete`;
-  const latestLblB = MSUM.latest_date ? new Date(MSUM.latest_date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Latest";
+  const latestLblB = bDone.length ? muDay(bDone[0].date) : "Latest";
   set("mu-bowls-lead", `<span><b>${bDone.length} of ${bowls.length}</b> bowls final</span>` +
     (bm.bowls_total ? `<span>FPI+ favorites <b>${bm.bowls_correct}–${bm.bowls_total - bm.bowls_correct}</b> (${pct(bm.bowls_correct / bm.bowls_total)})</span>` : "") +
     `<span><span class="up">${bUps.length} upsets</span> (&lt;48% FPI+)</span><span>${nextLine}</span>`);
@@ -3437,7 +3452,7 @@ function muIndex(tab, filterAnchor) {
   set("mu-h1", S.h1 || "Every bowl and playoff game, head to head");
   set("mu-dek", S.dek || `Each team’s offense against the defense it faces, special teams by phase, and the keys to win, for all ${word(G.length)} postseason games.`);
   set("mu-cfp-desc", S.cfp_desc || `Win chances are this site’s rating (ESPN’s FPI, adjusted for record and run and pass efficiency) at the game site. Playoff pages add what home field is worth, whether the committee’s order matches the ratings, and how each team measures up to the last ${word(MU.profile.n_champs)} champions.`);
-  set("mu-bowls-desc", S.bowls_desc || "Same tables, data-written copy, updated nightly as games finish. Opt-outs and coaching changes aren’t in the numbers, and they matter more in bowls than anywhere else.");
+  set("mu-bowls-desc", S.bowls_desc || "Pregame ratings exclude bowl opt-outs and coaching changes. Select a game for its scouting report.");
   if (POST) { muField(); muCommittee(); }
   muMethod(tab);
   // one page, two tabs: the playoff (games, the field, the committee) and the bowls; the method sits under both
@@ -3448,7 +3463,8 @@ function muIndex(tab, filterAnchor) {
   if (bowlsTab) { set("mu-h1", S.bowls_h1 || `Every bowl, head to head`);
     set("mu-dek", S.bowls_dek || `All ${word(bowls.length)} bowls: nightly scores, FPI+ model accuracy, and full unit-by-unit scouting tables.`); }
   else { set("mu-h1", S.h1 || "The playoff, head to head");
-    set("mu-dek", S.dek || `The ${word(cfp.length)} playoff games, live title odds, who looks like a champion, and what the committee’s order changed.`); }
+    set("mu-dek", MSUM.champion_id ? "Final scores, pre-playoff title odds and the champion profile for every team." :
+      S.dek || `The ${word(cfp.length)} playoff games, live title odds, who looks like a champion, and what the committee’s order changed.`); }
 }
 function muRender(g) {
   const S = MST[g.gid] || g.story || {};
@@ -3759,17 +3775,17 @@ function drawIf24Shift(svg, W) {
   const nFit = aliveT.filter(t => tierOf(t) === "fits").length;
   const top2 = aliveT.slice(0, 2);
   set("f-ct-kicker", hasLive ? `Title odds · ${word(aliveT.length)} teams left` : "The contenders");
-  set("f-ct-hl", SP.ct_hl || (top2.length >= 2
-    ? `${muName(top2[0].tid)} and ${muName(top2[1].tid)} own ${pct(titleOf(top2[0]) + titleOf(top2[1]))} of the championship`
+  set("f-ct-hl", aliveT.length === 2 ? `${muName(top2[0].tid)} has a ${pct(titleOf(top2[0]))} chance to beat ${muName(top2[1].tid)} for the title` : SP.ct_hl || (top2.length >= 2
+    ? `${muName(top2[0].tid)} and ${muName(top2[1].tid)} win ${pct(titleOf(top2[0]) + titleOf(top2[1]))} of title simulations`
     : `${Word(aliveT.length)} teams left, and ${word(nFit)} fit the champion profile`));
-  set("f-ct-dek", SP.ct_dek || `${Word(nFit)} of the ${word(aliveT.length)} survivors fit the 11-year champion profile (top ${P.max_rk} rating, top ${P.max_unit} offense and defense, ≤${P.max_losses} losses). Vertical ticks mark pre-Round 1 odds across ${X ? X.n_sims.toLocaleString("en-US") : ""} simulations.`);
+  set("f-ct-dek", SP.ct_dek || `${Word(nFit)} of the ${word(aliveT.length)} survivors ${nFit === 1 ? "fits" : "fit"} the 11-year champion profile (top ${P.max_rk} rating, top ${P.max_unit} offense and defense, ≤${P.max_losses} losses). Vertical ticks mark pre-Round 1 odds across ${X ? X.n_sims.toLocaleString("en-US") : ""} simulations.`);
   chart("fp-odds-chart", drawTitleOdds);
   const elBox = document.getElementById("f-ct-elim");
   if (elimT.length) {
     elBox.hidden = false;
-    elBox.innerHTML = `<span class="el-lbl">Out in Round 1</span>` + elimT.map(t => {
+    elBox.innerHTML = `<span class="el-lbl">Eliminated</span>` + elimT.map(t => {
       const e = t.eliminated;
-      const preLbl = t.title12 >= 0.005 ? `${pct(t.title12)} → 0%` : (e ? e.score : "");
+      const preLbl = ({ "First Round": "R1", Quarterfinal: "QF", Semifinal: "SF" })[e?.round] || e?.round || "out";
       return `<a href="#playoff${e && e.gid ? "/" + e.gid : ""}" onclick="event.stopPropagation()">${MU.logos[t.tid] ? `<img alt="" src="${MU.logos[t.tid]}">` : ""}<span>${muName(t.tid)}</span><span class="sc">(${preLbl})</span></a>`;
     }).join("");
   }
@@ -3777,26 +3793,34 @@ function drawIf24Shift(svg, W) {
   // ---- Part I, Lead Right: Subordinate Wire Dispatch (live records pulled from MT, uniform amber EPA split!)
   const nextCfp = MU.games.filter(g => g.cfp && !g.completed && g.home_id && g.away_id).sort((a, b) => a.date.localeCompare(b.date));
   const qfUnderdogs = nextCfp.filter(g => g.round === "Quarterfinal" && g.p_home != null && ([g.home_id, g.away_id].some(id => MT[id]?.seed <= 4 && (id === g.home_id ? g.p_home < 0.5 : g.p_home > 0.5))));
-  set("f-r1-kicker", "Quarterfinal dispatch");
-  set("f-r1-hl", SP.r1_hl || (qfUnderdogs.length ? `${Word(qfUnderdogs.length)} bye ${qfUnderdogs.length === 1 ? "seed enters as an underdog" : "seeds enter as underdogs"}` : "What stands out in the bracket"));
-  set("f-r1-dek", qfUnderdogs.length
-    ? "The committee gave top-four byes to Utah and Wake Forest. FPI+ favors the Round 1 survivor in both games."
-    : "Where the committee’s bracket and FPI+ diverge.");
+  const current = MU.games.find(g => g.cfp && !g.completed)?.round;
+  const upcoming = nextCfp.filter(g => g.round === current);
+  const focus = current === "Quarterfinal" ? qfUnderdogs : [];
+  const dispatch = focus.length ? focus : upcoming.slice(0, 2);
+  const byeNames = focus.map(g => muName([g.home_id, g.away_id].find(id => MT[id].seed <= 4)));
+  const round = current === "National Championship" ? "Championship" : current || "Playoff";
+  set("f-r1-kicker", `${round} dispatch`);
+  set("f-r1-hl", focus.length ? `${Word(focus.length)} bye ${focus.length === 1 ? "seed enters as an underdog" : "seeds enter as underdogs"}`
+    : dispatch.length ? (current === "National Championship" ? "The title matchup" : "Who has the edge?") : "Waiting for the next matchup");
+  set("f-r1-dek", focus.length
+    ? `${andList(byeNames)} earned ${focus.length === 1 ? "a first-round bye" : "first-round byes"}. FPI+ favors ${andList(focus.map(g => muName(fav(g)[0])))} to advance.`
+    : dispatch.length ? "FPI+ win chances for the next game" + (dispatch.length > 1 ? "s." : ".") : "The scouting reports will appear when the teams are confirmed.");
   const splitCard = (g, noteHtml) => {
     const a = g.away_id, h = g.home_id, pH = g.p_home ?? 0.5, pA = 1 - pH;
     const aLead = pA >= pH;
     const rkA = MT[a]?.fpi?.adj_rk, rkH = MT[h]?.fpi?.adj_rk;
     return `<a class="split-story" href="#${muTab(g)}/${g.gid}" onclick="event.stopPropagation()">` +
-      `<div class="ss-eyebrow"><span>${muDay(g.date)} · ${muBowl(g.bowl).replace(/ Bowl.*/, " Bowl")}</span>${g.split ? `<span class="epa">EPA favors ${muName(g.split.eff)}</span>` : ""}</div>` +
+      `<div class="ss-eyebrow"><span>${muDay(g.date)} · ${g.bowl ? muBowl(g.bowl).replace(/ Bowl.*/, " Bowl") : g.round}</span>${g.split ? `<span class="epa">EPA favors ${muName(g.split.eff)}</span>` : ""}</div>` +
       `<div class="ss-teams"><span class="ss-side">${MU.logos[a] ? `<img alt="" src="${MU.logos[a]}">` : ""}<span>${MT[a]?.seed ? `#${MT[a].seed} ` : ""}${aLead ? `<b>${muName(a)}</b>` : muName(a)} ${rkA ? `<span class="rk">FPI #${rkA}</span>` : ""}</span></span>` +
       `<span class="ss-side r">${MU.logos[h] ? `<img alt="" src="${MU.logos[h]}">` : ""}<span>${MT[h]?.seed ? `#${MT[h].seed} ` : ""}${!aLead ? `<b>${muName(h)}</b>` : muName(h)} ${rkH ? `<span class="rk">FPI #${rkH}</span>` : ""}</span></span></div>` +
       `<div class="ss-bar"><span class="a${aLead ? "" : " muted"}" style="flex:${Math.round(pA * 100)}"></span><span class="b${!aLead ? " lead" : ""}" style="flex:${Math.round(pH * 100)}"></span></div>` +
       `<div class="ss-probs"><span class="${aLead ? "fav" : ""}">${pct(pA)}</span><span class="${!aLead ? "fav" : ""}">${pct(pH)}</span></div>` +
       (noteHtml ? `<p class="ss-note">${noteHtml}</p>` : "") + `</a>`;
   };
-  const r1Upsets = MU.games.filter(g => g.cfp && g.completed && g.upset);
+  const upsets = MU.games.filter(g => g.cfp && g.completed && g.upset).reverse().slice(0, 3);
   const leftOut = X ? X.teams.filter(t => !t.seed12 && t.fpi_rk <= 10).sort((a, b) => a.fpi_rk - b.fpi_rk) : [];
-  const qfHtml = qfUnderdogs.map(g => {
+  const dispatchHtml = dispatch.map(g => {
+    if (!focus.length) return splitCard(g, "");
     const bye = [g.home_id, g.away_id].find(id => MT[id]?.seed <= 4), opp = bye === g.home_id ? g.away_id : g.home_id;
     const recBye = muRec(MT[bye]), fpiGap = (MT[bye]?.fpi?.adj_rk || 0) - (MT[opp]?.fpi?.adj_rk || 0);
     const note = g.split
@@ -3804,19 +3828,20 @@ function drawIf24Shift(svg, W) {
       : `Committee put <b>${muName(bye)}</b> at #${MT[bye].seed} (${recBye}); FPI+ ranks <b>${muName(opp)}</b> ${fpiGap > 0 ? `${word(fpiGap)} spots higher` : "ahead"}.`;
     return splitCard(g, note);
   }).join("") +
-  (r1Upsets.length ? `<div class="dispatch-note"><b>Round 1 shocks:</b> ${andList(r1Upsets.map(g => `<a href="#playoff/${g.gid}" onclick="event.stopPropagation()">${muName(g.winner_id)} ${g.winner_score}–${g.loser_score} over ${muName(g.loser_id)}</a>`))}.</div>` : "") +
+  (upsets.length ? `<div class="dispatch-note"><b>Playoff upsets</b> · ${andList(upsets.map(g => `<a href="#playoff/${g.gid}" onclick="event.stopPropagation()">${muName(g.winner_id)} ${g.winner_score}–${g.loser_score} over ${muName(g.loser_id)}</a>`))}.</div>` : "") +
   (leftOut.length ? `<div class="dispatch-note"><b>Left out despite top-10 FPI+ ratings:</b> ${andList(leftOut.map(t => `${t.name} (FPI+ #${t.fpi_rk}, ${t.rec})`))}.</div>` : "");
-  set("f-r1", qfHtml);
+  set("f-r1", dispatchHtml);
 
   // ---- Part I Centerpiece: Sculptural Connected 12-Team Playoff Bracket with 40k-sim projections
-  set("f-br-kicker", `The 12-team playoff bracket · ${MSUM.cfp_completed || 0} of ${MSUM.cfp_total || 11} final · upsets traced in red · semis & title projected from 40k sims`);
+  set("f-br-kicker", `The 12-team playoff bracket · ${MSUM.cfp_completed || 0} of ${MSUM.cfp_total || 11} final · upsets traced in red`);
   renderBracket("f-bracket");
 
   // ---- Part I, Row 2 Left: Postseason Surprise Plot + Nightly Finals
   const doneBowls = MU.games.filter(g => !g.cfp && g.completed && g.winner_id).sort((a, b) => b.date.localeCompare(a.date));
   const latestDay = MSUM.latest_date;
-  const lastNight = latestDay ? doneBowls.filter(g => new Date(g.date).toLocaleDateString("en-CA", { timeZone: "America/New_York" }) === latestDay) : [];
-  const deskGames = (lastNight.length >= 4 ? lastNight : doneBowls.slice(0, 4));
+  const finals = MU.games.filter(g => g.completed && g.winner_id).reverse();
+  const lastNight = latestDay ? finals.filter(g => new Date(g.date).toLocaleDateString("en-CA", { timeZone: "America/New_York" }) === latestDay) : [];
+  const deskGames = (lastNight.length >= 4 ? lastNight : finals.slice(0, 4));
   const bigShock = MU.games.filter(g => g.completed && g.upset).sort((a, b) => (b.p_fav || 0) - (a.p_fav || 0))[0];
   set("f-nb-kicker", latestLbl ? `Nightly postseason desk · ${latestLbl}` : "Nightly postseason desk");
   set("f-nb-hl", mod.total
@@ -3831,10 +3856,10 @@ function drawIf24Shift(svg, W) {
     `<span class="key"><span class="sw" style="background:var(--ink-85);width:8px;height:8px;transform:rotate(45deg);border-radius:1px"></span>Playoff</span>` +
     `<span class="key"><span class="sw ring" style="border-color:var(--accent)"></span>${latestLbl || "Latest"} final</span>`);
   chart("fp-post-scatter", (svg, W) => drawPostScatter(svg, W, { bowlsOnly: false }));
-  set("f-nb-list-h", lastNight.length ? `<span>${latestLbl} finals (${lastNight.length})</span><span>Score</span>` : `<span>Latest finals</span><span>Score</span>`);
+  set("f-nb-list-h", lastNight.length >= 4 ? `<span>${latestLbl} finals (${lastNight.length})</span><span>Score</span>` : `<span>Latest finals</span><span>Score</span>`);
   set("f-nb-list", deskGames.map(g =>
-    `<a class="nb-row" href="#bowls/${g.gid}" onclick="event.stopPropagation()"><span class="wk">${muDay(g.date)}</span>` +
-    `<span>${muLogo(g.winner_id)}<b>${muName(g.winner_id)}</b> def. ${muName(g.loser_id)}<span class="sub">${muBowl(g.bowl)}${g.upset ? ` · <span class="up">upset (${pct(1 - g.p_fav)})</span>` : ""}</span></span>` +
+    `<a class="nb-row" href="#${muTab(g)}/${g.gid}" onclick="event.stopPropagation()"><span class="wk">${muDay(g.date)}</span>` +
+    `<span>${muLogo(g.winner_id)}<b>${muName(g.winner_id)}</b> def. ${muName(g.loser_id)}<span class="sub">${muBowl(g.bowl) || g.round}${g.upset ? ` · <span class="up">upset (${pct(1 - g.p_fav)})</span>` : ""}</span></span>` +
     `<span class="sc">${g.winner_score}–${g.loser_score}${g.ot ? " OT" : ""}</span></a>`).join(""));
   set("f-nb-more", `All ${doneBowls.length} completed bowls<i data-lucide="arrow-right"></i>`);
 
@@ -3843,10 +3868,24 @@ function drawIf24Shift(svg, W) {
   const good = MU.games.filter(g => !g.cfp && g.home_id && g.away_id && !g.completed && rk(g.home_id) <= 40 && rk(g.away_id) <= 40 && fav(g) && fav(g)[1] <= 0.65)
     .sort((a, b) => Math.max(rk(a.home_id), rk(a.away_id)) - Math.max(rk(b.home_id), rk(b.away_id))).slice(0, 5).sort((a, b) => a.date.localeCompare(b.date));
   const upBowls = good.length ? good : MU.games.filter(g => !g.cfp && g.home_id && g.away_id && !g.completed).slice(0, 5);
-  set("f-bowl-hl", SP.bowl_hl || `${Word(upBowls.length)} bowls worth clearing your evening for`);
-  set("f-bowl-dek", SP.bowl_dek || "Closest upcoming matchups between top-40 FPI+ teams; center ticks mark 50%.");
-  set("f-bowls", upBowls.map(g => splitCard(g, "")).join(""));
-  set("f-bowls-more", `All ${MSUM.bowls_remaining || MU.games.filter(g => !g.cfp && !g.completed).length} upcoming bowls<i data-lucide="arrow-right"></i>`);
+  const more = document.getElementById("f-bowls-more");
+  if (upBowls.length) {
+    set("f-bowl-hl", SP.bowl_hl || (upBowls.length === 1 ? "One more bowl to watch" : `${Word(upBowls.length)} bowls worth watching`));
+    set("f-bowl-dek", SP.bowl_dek || (good.length ? "Close matchups between top-40 FPI+ teams. Center ticks mark 50%." : "FPI+ win chances for the remaining bowls. Center ticks mark 50%."));
+    set("f-bowls", upBowls.map(g => splitCard(g, "")).join(""));
+    set("f-bowls-more", `${MSUM.bowls_remaining === 1 ? "Last bowl preview" : `All ${MSUM.bowls_remaining} upcoming bowls`}<i data-lucide="arrow-right"></i>`);
+  } else {
+    const surprises = doneBowls.filter(g => g.p_fav != null).sort((a, b) => (a.fav_won ? a.p_fav : 1 - a.p_fav) - (b.fav_won ? b.p_fav : 1 - b.p_fav));
+    set("f-bowl-kicker", "Bowl season · Final");
+    set("f-bowl-hl", "The unlikeliest bowl winners");
+    set("f-bowl-dek", `FPI+ favorites won ${mod.bowls_correct} of ${mod.bowls_total} bowls. These winners had the lowest pregame odds.`);
+    set("f-bowls", surprises.slice(0, 5).map(g =>
+      `<a class="nb-row" href="#bowls/${g.gid}" onclick="event.stopPropagation()"><span class="wk">${pct(g.fav_won ? g.p_fav : 1 - g.p_fav)}</span>` +
+      `<span>${muLogo(g.winner_id)}<b>${muName(g.winner_id)}</b> def. ${muName(g.loser_id)}<span class="sub">${muBowl(g.bowl)}</span></span><span class="sc">${g.winner_score}–${g.loser_score}</span></a>`).join(""));
+    more.href = "#bowls/final";
+    more.closest("article").dataset.go = "bowls/final";
+    set("f-bowls-more", `All ${doneBowls.length} bowl results<i data-lucide="arrow-right"></i>`);
+  }
 
   // ---- Part II: 2026 Season Rundown (True 50% Visual Essay — ZERO KPI boxes)
   set("fp-ru-hl", SRU.front_hl || RU_HL);
@@ -3940,9 +3979,9 @@ function drawIf24Shift(svg, W) {
     `<h2>${isPreview ? `The ${B.season} college football season, wrapped` : `${muName(heroId)} wins the ${B.season} national title`}</h2>` +
     `<p class="dek">${isPreview
       ? `When the Jan. 25 championship goes final, this cover locks in the champion, title-game score, and champion-profile verdict. Right now ${heroId ? `<b>${muName(heroId)}</b> leads the surviving ${X.live12?.alive || 8} teams at ${pct(leader.title12_live ?? leader.title12)}` : "the playoff is underway"}.`
-      : `${nc ? `${muName(nc.winner_id)} beat ${muName(nc.loser_id)} ${nc.winner_score}–${nc.loser_score}${nc.ot ? " in overtime" : ""}. ` : ""}${heroPf ? `Champion profile: <b>${MU_TIER[heroPf.tier]}</b> — ${heroPf.why}.` : ""}`}</p></div>`);
+      : `${nc ? `${muName(nc.winner_id)} beat ${muName(nc.loser_id)} ${nc.winner_score}–${nc.loser_score}${nc.ot ? " in overtime" : ""}. ` : ""}${heroPf ? `Pregame profile against the ${MU.profile.seasons} champions · <b>${MU_TIER[heroPf.tier]}</b>. ${heroPf.tier === "fits" ? "The winner met all three benchmarks." : "The winner broke the historical pattern."}` : ""}`}</p></div>`);
 
-  set("wrap-br-kicker", `The 12-team playoff bracket · ${MSUM.cfp_completed || 0} of ${MSUM.cfp_total || 11} final · semis & title projected from 40k sims`);
+  set("wrap-br-kicker", `The 12-team playoff bracket · ${MSUM.cfp_completed || 0} of ${MSUM.cfp_total || 11} final`);
   renderBracket("wrap-bracket");
 
   set("wrap-ru-hl", SRU.front_hl || RU_HL);
