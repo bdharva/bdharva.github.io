@@ -763,50 +763,86 @@ Interactives, personal tools, studios, and hubs (see `APPS.md`) share one more l
 
 **Stack:** tokens (§5) → app layer → each app's own `app.css`. Apps never load `/css/styles.css`, because its page-level rules (body flex, heading sizes, justified paragraphs) would fight app layouts. The app layer has its own minimal base and touch ergonomics instead.
 
-**Unified 3-tier app breakpoint ladder** (marketing `styles.css` keeps its own `690px / 960px` editorial ladder untouched):
+#### Choose the smallest pattern that fits
+
+Use the [Apps Kit](/apps-kit/) as a working reference. Start with the action the person came to take. Keep the project identity in the header, the current object beside its tools and the most important decision within reach.
+
+| Need | Shared pattern | Keep in the app |
+|---|---|---|
+| Move between destinations | Links in `.app-nav`, with `aria-current="page"` or `"location"` | Routing, history and deep links |
+| Switch between mounted panels | `[data-app-tabs]` on `.app-nav` or `.app-sheet-tabs` | Loading remote content and preserving edits |
+| Change how the same data looks | Two or three pressed buttons in `.segmented`, or one toggle in `.app-tools` | View state and filters |
+| Show progress through a sequence | `.app-steps` with one `aria-current="step"` | Completion rules and prerequisites |
+| Adjust a continuous value | `.app-range` with a named native input and readout | Precision, units, preview cost and history |
+| Explain a missing result | `.app-empty` in the affected pane | Reason and useful recovery action |
+
+House and Tulpa both pair the current object with tools. Ivy Studio and Short Stack both pair a slider with a physical measurement. Genealogy, Tulpa and Switchboard need to explain an empty pane. Share the structure across those uses. A book spread, game board, 3D gizmo or product palette stays specific to its project. Respect independent identities such as Powers & Proxies.
+
+**Typography and spacing.** DM Sans carries the task. Use 18–20 px semibold for section headings, 14–16 px regular for instructions and 13–14 px medium for controls. Use JetBrains Mono at `--fs-mono` for short labels, dates and measured values. Keep a label close to its field, about 4–6 px. Leave 8–12 px between related controls and 20–32 px before a new group. A change in spacing or weight usually gives enough separation. Add a single hairline for a list of peers.
+
+**Tools in a narrow pane.** Place `.app-nav`, `.app-context` and `.app-tools` inside `.app-toolbar`, in that order. At 36rem of available content width or less the context moves to a separate line. A `.tool-label` inside an icon button remains available to assistive technology. Add `.keep-label` to the most important one to keep it visible down to 22rem. Use this only for recognizable icons. Give unfamiliar commands a visible name in a sheet. Keep the action count small enough to fit at 320 px. Leave one full word visible for each primary view.
+
+**Icon construction.** Use the house Lucide-style paths on a 24-unit square, with 1.5-unit strokes, rounded caps and joins. Render the glyph at 18 px inside a 34 px desktop or 44 px touch control. Mark decorative SVGs `aria-hidden="true"` and name the button. Use the darker mint ink for keyboard focus on light surfaces. Pair selection with an underline, shape change or explicit text.
+
+**Interaction and recovery.** A tab list uses `role="tablist"` and a name. Give every button `role="tab"`, a unique ID, `aria-controls` and `aria-selected`. Each `tabpanel` points back with `aria-labelledby`. Initially hide inactive panels and give inactive tabs `tabindex="-1"`. The optional script handles click, Left, Right, Home and End. Automatic activation is for instant local content. Keep native keyboard behavior inside fields.
+
+Use `aria-describedby` to connect a field to a persistent `.field-hint`. On an invalid entry, keep the value, set `aria-invalid="true"`, explain the correction and focus the field. Reserve toasts for nonessential confirmation. State what changed beside a reachable Undo action. If there is nothing to display, explain why and give one useful way forward. A failed load needs a retry. A filter with no matches needs a way to clear it.
+
+**App breakpoints** (marketing `styles.css` keeps its own `690px / 960px` editorial ladder untouched):
+
 | Tier | Range | `--gutter` | Layout behavior |
 |---|---|---|---|
 | **Phone** | `≤739px` (`$bp-app-phone`) | `16px` (`--gutter-app-phone`) | Single-column stack (`.app-split` & `.app-split.is-media`); single 52px `.app-header` (brand swaps to `.app-header-back` on deep routes); `.app-sheet` docks at bottom (`max-height: 84dvh`, `18px` top radius, drag strip); 44px touch targets on primary header/form/dock controls. |
 | **Tablet** | `740–1024px` (`$bp-app-tablet`) | `32px` (`--gutter-tablet`) | `.app-split` stays two-pane (master-detail, text/list/square pairs). `.app-split.is-media` (16:9 video / widescreen stage + rail) stacks top-to-bottom in **portrait** so widescreen frames never shrink into a tall narrow column, splitting side-by-side in **landscape**. |
 | **Desktop** | `≥1025px` | `52px` | Full multi-pane desktop workspace; `.app-sheet` renders as a centered dialog. |
 
-**Touch ergonomics (baked into `_apps-layer.sass`):**
+**Touch ergonomics**
+
+- Phone layouts and coarse pointers get controls at least 44 px tall, including tablet toolbars. Allow for safe areas. Keep the subject visible when the keyboard opens.
 - `@media (pointer: coarse)`: `input, select, textarea, .input, .select, .search input` enforce `font-size: max(16px, 1em)` so iOS Safari never auto-zooms on focus (pinch-zoom remains enabled; desktop density stays 13–14px).
 - `overscroll-behavior: contain` on `.app-modal`, `.app-sheet`, `.app-sheet-body`, and `.app-panel`; `overscroll-behavior-x: contain` on horizontal rails (`.app-nav`, `.app-subbar`, `.app-steps`, `.app-sheet-tabs`, `.review-chips`, `.app-bottom-pill`).
-- `@media (hover: none)`: `.hover-reveal` row actions stay visible at `0.85` opacity (full on `:active` / `:focus-within`) so touch devices never hide actions.
+- `@media (hover: none)`: `.hover-reveal` row actions stay at full opacity so touch devices never hide actions.
 
-**Token additions beyond §5** (in `_tokens.scss`):
+**App colors and type**
+
+The `app-readable-ink` mixin in `_tokens.scss` adjusts body, muted, caption, danger and info ink only in the app layer. The editorial scale in §5 stays independent. Check composited colors on the page, inset pane and card in each theme with `node _checks/contrast.cjs _site` after building. Use 4.5:1 as the floor for these text roles. Test a new surface before reusing a token on it.
+
+
 | Token | Light → dark | Use |
 |---|---|---|
 | `--accent-text` | `#0a7355` → `#5fe0b8` | Accessible mint ink for links, active labels, `.app-title span` (`5.84:1` AA light / `11.27:1` dark) |
 | `--on-accent` | `rgba(4, 20, 15, 0.92)` | High-contrast dark ink on solid `--accent` buttons (`7.77:1` AAA; `9.35:1` on `--accent-hover`) |
 | `--warn` / `--warn-bg` / `--warn-border` | `#8f5c08` → `#eab349` | Restrained amber non-CTA status cue (`5.67:1` AA light / `5.20:1` on `--warn-bg`) |
-| `--danger` / `--danger-bg` / `--danger-border` | `#b4483e` → `#e2786e` | Restrained terracotta non-CTA error/alert cue (`4.70:1` AA on `--danger-bg`) |
-| `--info` / `--info-bg` / `--info-border` | `#2d6fa8` → `#6aa9e0` | Restrained steel-blue non-CTA info cue (`4.71:1` AA on `--info-bg`) |
+| `--danger` / `--danger-bg` / `--danger-border` | `#ac4138` → `#e2786e` | Blocked or failed action on its own tint |
+| `--info` / `--info-bg` / `--info-border` | `#28699f` → `#6aa9e0` | Informational message on its own tint |
 | `--scrim` | `rgba(0, 5, 10, 0.44)` → `rgba(0, 0, 0, 0.62)` | Backdrop scrim for `.app-modal` and `.app-sheet` |
 | `--media-backdrop` / `--media-ink` | `rgba(8, 8, 8, 0.97)` / `rgba(255,255,255,0.90)` | Theme-invariant dark viewport for video/photo/gallery stages |
 | `--text` | ink 0.90 → 0.85 | Primary copy, titles |
 | `--text-strong` | 0.85 → 0.85 | Selected states, emphasis |
-| `--text-body` | 0.70 → 0.60 | Long-form paragraphs (modal/sheet body) |
-| `--text-muted` | 0.55 → 0.45 | Secondary copy |
-| `--text-caption` | 0.40 → 0.35 | Descriptions, field labels, eyebrows |
-| `--text-faint` | 0.30 → 0.25 | Mono meta, dates, "by bdharva" |
+| `--text-body` | 0.70 → 0.70 | Long-form paragraphs (modal/sheet body) |
+| `--text-muted` | 0.63 → 0.58 | Secondary copy |
+| `--text-caption` | 0.60 → 0.53 | Descriptions, field labels, eyebrows |
+| `--text-faint` | 0.30 → 0.25 | Decoration only. Use `--text-caption` for metadata. |
 | `--hover-bg` | ink 0.03 → white 0.04 | Hover fill |
 | `--fill` | ink 0.05 → white 0.05 | Tag and chip fill |
 | `--t-modal` | `0.25s ease` | Modal, sheet, and menu transitions |
 | `--gutter` | `52px` → `32px` (≤1024px) → `16px` (≤739px in apps) | Universal aligned edge gutter |
 
 **Canonical `.switch` theme toggle contract:**
-- **Visual:** 15px SVG-mask half-filled circle in a borderless 34×34px hit area (44×44px on phones), zero box or border at rest, subtle `--hover-bg` on hover. Never use sun/moon icons or legacy 36×18 sliding pills for 2-state dark/light toggles.
+- **Visual:** 15px SVG-mask half-filled circle in a borderless 34×34px hit area (44×44px on phones and coarse pointers), zero box or border at rest, subtle `--hover-bg` on hover. Never use sun/moon icons or legacy 36×18 sliding pills for 2-state dark/light toggles.
 - **State:** `html.dark` root class + `localStorage['darkMode']` (`'true'` / `'false'`), with the inline `<head>` snippet preventing flash.
-- **Two blessed markup shapes** (identical visual, both wired via event delegation in `js/apps.js`):
+- **Two supported markup shapes** (identical visual, both wired via event delegation in `js/apps.js`):
   - HTML/Jekyll: `<label class="switch"><span>Dark mode</span><input type="checkbox" role="switch" data-theme-toggle><i></i></label>`
   - React/JS: `<button type="button" class="switch" data-theme-toggle aria-label="Dark mode" aria-pressed="false"></button>` (call `window.appSyncThemeToggles()` on late mount if needed)
 - **Explicit exception:** Genuinely 3+ state display modes (e.g. Powers & Proxies `Dark / Light / TV`) are exempt from 2-state `.switch`.
 
 **Elements**
+
 | Element | Classes | Origin |
 |---|---|---|
+| Pane toolbar | `.app-toolbar`, `.app-context`, `.app-tools`, `.tool-label` | House, Tulpa |
+| Range and output | `.app-range`, `input[type=range]`, `output` | Ivy Studio, Short Stack |
+| Empty pane | `.app-empty` | Genealogy, Tulpa, Switchboard |
 | App header | `.app-header`, `.app-logo`, `.app-title` (accent `<span>` second word), `.app-by`, `.app-header-actions`, `.app-header-back` (52px phone deep-route swap) | Bracket Buddy, Song Studio, Panels |
 | Calm nav & steps | `.app-nav`, `.app-subbar` (borderless 2px-underlined horizontal scroll), `.app-steps` + `.app-step` (dot-prefixed mono rail) | Switchboard, Song Studio, PlaybookOS |
 | Flat surfaces | `.app-group`, `.app-list-row` (`.app-row-body`, `.app-row-title`, `.app-row-sub`, `.app-row-meta`, `.app-row-actions`, `.hover-reveal`), `.calm-drawer` | Switchboard, Song Studio |
@@ -815,7 +851,7 @@ Interactives, personal tools, studios, and hubs (see `APPS.md`) share one more l
 | Buttons | `.button`, `.button-primary` (`--on-accent` dark ink), `.button-quiet` | Bar Crawler, 2026-12 audit |
 | Segmented control | `.segmented` with `aria-pressed` buttons — strictly for compact 2–3-item inline view/unit toggles (`List \| Grid`, `Mi \| Min`), never primary nav | Bar Crawler, yarnball |
 | Switch | `.switch` — dual-shape `<label>` or `<button>` rendering the canonical 15px SVG-mask half-filled circle | Site dark toggle, Tulpa |
-| Fields | `.field`, `.label`, `.input`, `.select`, `.search` (16px floor on `pointer: coarse`) | Bracket Buddy, Bar Crawler |
+| Fields | `.field`, `.label`, `.field-hint`, `.input`, `.select`, `.search` (16px floor on `pointer: coarse`) | Bracket Buddy, Bar Crawler |
 | Labels & tags | `.eyebrow`, `.tag`, `.tag-accent`, `.badge` + `.badge-high`/`-medium`/`-low` | Bar Crawler, yarnball |
 | Info modal & bottom sheet | `dialog.app-modal` (info footer modal); `dialog.app-sheet` (centered desktop modal → rounded-top phone bottom sheet with `.app-sheet-handle`, `.app-sheet-header`, `.app-sheet-tabs`, `.app-sheet-body`, `.app-sheet-footer`) | Bracket Buddy, Song Studio, Panels |
 | Popover, toast | `.popover`, `.toast` (+ `window.appToast()`) | Bar Crawler |
@@ -836,8 +872,10 @@ Try a note, skip, rotation, changed verdict, Undo and summary jump. Repeat on a 
 `/js/apps.js` wires the dual-shape theme switch (`[data-theme-toggle]` on both `<input>` and `<button>`, `'darkMode'` key + `themechange` event), modals/sheets (`[data-open-modal]` / `[data-open-sheet]`, `[data-close-modal]` / `[data-close-sheet]`, backdrop click), toasts (`window.appToast()`), and touch swipe gestures (`window.appBindSwipe(el, { onLeft, onRight })`).
 
 **Promotion log** (newest first). When an element moves between levels, add a row.
+
 | Date | Element | Move |
 |---|---|---|
+| 2026-12 | Responsive pane toolbar, measured range, empty pane, field hint, opt-in tabs | Promoted shared controls and keyboard behavior. App text and focus colors tested on three surfaces per theme. |
 | 2026-12 | `--on-accent`, `--accent-text`, non-CTA semantic triad (`--warn`/`--danger`/`--info`), `--scrim`, `--media-backdrop`, `--gutter-app-phone` | Added to `_tokens.scss`; apps standardize on 16px phone gutter, AAA dark-on-mint CTA contrast, and touch-safe `pointer: coarse` / `hover: none` rules |
 | 2026-12 | `.app-nav`, `.app-subbar`, `.app-steps`, `.app-group`, `.app-list-row`, `.calm-drawer`, 3-tier status (`.sdot`, `.status-pill`, `.status-line`) | Promoted to `_apps-layer.sass` from Switchboard, Song Studio, PlaybookOS & PnP; `.segmented` scoped to inline view/unit toggles; double-nested cards banned |
 | 2026-12 | 3-tier app breakpoint ladder (`739 / 1024px`) & `.app-split` / `.app-split.is-media` | Promoted to `_tokens.scss` + `_apps-layer.sass`; portrait tablets keep text/list splits 2-pane while stacking 16:9 media splits full-width |

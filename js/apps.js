@@ -40,7 +40,48 @@
 		return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
 	}
 
+	// Opt in only when each tab controls a local, already mounted panel.
+	function selectTab(tab) {
+		var list = tab.closest('[data-app-tabs]');
+		if (!list || tab.disabled || tab.getAttribute('aria-disabled') === 'true') return;
+		var tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+		var panels = tabs.map(function (item) { return document.getElementById(item.getAttribute('aria-controls')); });
+		if (panels.some(function (panel) { return !panel; })) return;
+		tabs.forEach(function (item, index) {
+			var current = item === tab;
+			item.setAttribute('aria-selected', String(current));
+			item.tabIndex = current ? 0 : -1;
+			panels[index].hidden = !current;
+		});
+	}
+
+	function moveTab(event) {
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		var tab = event.target.closest('[data-app-tabs] [role="tab"]');
+		if (!tab) return;
+		var list = tab.closest('[data-app-tabs]');
+		var tabs = Array.from(list.querySelectorAll('[role="tab"]:not(:disabled):not([aria-disabled="true"]):not([hidden])'));
+		var index = tabs.indexOf(tab);
+		if (index < 0) return;
+		switch (event.key) {
+			case 'Home': index = 0; break;
+			case 'End': index = tabs.length - 1; break;
+			case 'ArrowLeft': index = (index + tabs.length - 1) % tabs.length; break;
+			case 'ArrowRight': index = (index + 1) % tabs.length; break;
+			default: return;
+		}
+		event.preventDefault();
+		tabs[index].focus();
+		selectTab(tabs[index]);
+	}
+
 	function init() {
+		document.addEventListener('keydown', moveTab);
+		document.addEventListener('click', function (event) {
+			var tab = event.target.closest('[data-app-tabs] [role="tab"]');
+			if (tab) selectTab(tab);
+		});
+
 		syncAllToggles(root.classList.contains('dark'));
 
 		// Delegated listeners so dynamically mounted React/JS toggles work without re-init.

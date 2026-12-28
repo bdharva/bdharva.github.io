@@ -116,23 +116,30 @@ Styles form a three-level stack. Each level builds only on the ones below it.
 | Level | File | Contents |
 |---|---|---|
 | 1. Tokens | `_sass/_tokens.scss` | the CSS custom properties of `DESIGN_SYSTEM.md` §5 (colors, semantic status triad, ink ladder, type, radii, shadows, motion, gutter), plus text roles, with light values on `:root` and dark on `html.dark`. Loaded by both the site and apps. |
-| 2. App layer | `_sass/_apps-layer.sass` → `/css/apps.css` | Shared app elements: app base, touch ergonomics, header + `.app-header-back`, calm `.app-nav`/`.app-steps`, flat `.app-group`/`.app-list-row`, 3-tier status (`.sdot`/`.status-pill`/`.status-line`), buttons, compact `.segmented`, dual-shape `.switch`, fields, search, tags/badges, info modal, adaptive `.app-sheet`, popover, toast, app shell + `.app-split`/`.is-media`, `.review-deck` + `.app-dock`, hub gallery. |
+| 2. App layer | `_sass/_apps-layer.sass` → `/css/apps.css` | Shared app elements: app base, touch ergonomics, header + `.app-header-back`, calm `.app-nav`/`.app-steps`, flat `.app-group`/`.app-list-row`, 3-tier status (`.sdot`/`.status-pill`/`.status-line`), responsive `.app-toolbar`, opt-in tabs, `.app-range`, `.app-empty`, buttons, compact `.segmented`, dual-shape `.switch`, fields, search, tags/badges, info modal, adaptive `.app-sheet`, popover, toast, app shell + `.app-split`/`.is-media`, `.review-deck` + `.app-dock`, hub gallery. |
 | 3. App | `app.css` in the dev repo | Only what is truly specific to one app. |
 
 The site itself is `/css/styles.css` = tokens + reset + site dark overrides + base + site components. Apps never load it: its page-level rules (`body` flex, heading sizes, justified paragraphs) would fight app layouts.
 
 **Rules for app CSS**
-- Use tokens, never raw colors. The text roles (`--text`, `--text-body`, `--text-muted`, `--text-caption`, `--text-faint`) cover most needs, and `rgb(var(--ink) / α)` covers any other step of the ink ladder. Built this way, dark mode needs no extra rules.
+- Use tokens, never raw colors. The text roles (`--text`, `--text-body`, `--text-muted`, `--text-caption`) cover most needs, and `rgb(var(--ink) / α)` covers any other step of the ink ladder. Built this way, dark mode needs no extra rules.
 - Start `app.css` with a comment listing which app-layer elements it uses and what it adds.
 - Look in `/apps-kit/` and `_apps-layer.sass` before writing a new element.
 
 **Promotion**
-- An element that appears in a **second** app moves from that app's CSS into `_apps-layer.sass`.
+
+- When two apps solve the same interaction, move the common structure and behavior into `_apps-layer.sass` and, where necessary, `js/apps.js`. Keep the product vocabulary, content and storage model local. Preserve standalone product identities.
+- Add a working example to `/apps-kit/`. Demonstrate the awkward state too, such as a long label, no results, an invalid input or a narrow panel on a wide screen.
 - An app-layer element that matches a site element moves into `_tokens.scss`, or into a shared base.
 - Record each move in `DESIGN_SYSTEM.md` §9 ("Apps layer"), so the next app starts from the current set.
 - Changes to the app layer go through a reviewed PR: they reach every app at once.
 
-**Previewing:** `bundle exec jekyll serve`, then open `/apps-kit/` to check every shared element in both themes.
+**Checking a change**
+
+1. Run `bundle exec jekyll build`, then `node _checks/contrast.cjs _site` and `bundle exec ruby _checks/gallery.rb _site`. These check the compiled colors, gallery markup, assets, links and tab relationships.
+2. Run `bundle exec jekyll serve` and inspect `/apps-kit/` on a phone, a portrait and landscape tablet and a desktop. Check 320 px inside a wide layout, both sides of 740 and 1025 px, and 844 × 390 in landscape.
+3. Tab through the tools, switch panels with arrows, open and dismiss the sheet, correct an invalid entry and undo a change. Rotate with an unfinished edit. Confirm the current item, focus and draft survive.
+4. Compare at least two consuming apps before release. Check focus, text wrapping, safe areas and any app-specific overrides of the shared layer.
 
 ## 7. Publishing
 

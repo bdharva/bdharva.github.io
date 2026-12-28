@@ -190,3 +190,19 @@ html.dark {
 	--shadow-modal: 0 12px 48px rgba(0, 0, 0, 0.40);
 	--shadow-popover: 0 8px 32px rgba(0, 0, 0, 0.30), 0 2px 8px rgba(0, 0, 0, 0.20);
 }
+
+// App copy must stay readable on an inset surface as well as a white page.
+// Include only in the app sheet. The editorial ink ladder stays independent.
+@mixin app-readable-ink {
+	:root {
+		--text-muted: rgb(0 5 10 / 0.63);
+		--text-caption: rgb(0 5 10 / 0.60);
+		--danger: #ac4138;
+		--info: #28699f;
+	}
+	html.dark {
+		--text-body: rgb(255 255 255 / 0.70);
+		--text-muted: rgb(255 255 255 / 0.58);
+		--text-caption: rgb(255 255 255 / 0.53);
+	}
+}
