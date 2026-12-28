@@ -823,6 +823,16 @@ Interactives, personal tools, studios, and hubs (see `APPS.md`) share one more l
 | Phone screening & dock | `.review-deck`, `.review-progress` + `.review-progress-seg` (placed *below* header bar), `.review-stage` (`--media-backdrop`), `.review-cue` + `.review-chips`, `.app-dock` (fixed thumb-zone bar); optional `.app-bottom-pill` (strictly for 2–4 peer top-level destinations, never stacked above `.app-dock`) | Song Studio, PnP, Switchboard, UAT |
 | Hub | `.hub`, `.hub-heading`, `.hub-gallery`, `.hub-card`, `.hub-preview` (light/dark image pair), `.hub-card-meta`, `.hub-card-note`, `.hub-footer` | yarnball |
 
+#### Reviewing work across screen sizes
+
+Place `.review-media` and `.review-inspector` together inside a `.review-deck > .app-split.is-media`. The media column holds the stage and thumbnail navigation. In the inspector, `.review-cue` scrolls and `.app-dock` stays reachable. At heights up to 540px, landscape screens at least 551px wide can keep both columns even in the phone tier. Let the question wrap. Put the decision ahead of optional notes and keep touch controls at least 44px tall.
+
+- **Navigate independently.** A swipe, arrow or Next changes the current item only. Show position with an outline and `aria-current`, judgment with a mark and an accessible label. A note alone leaves the verdict open. Count explicit or rolled-up judgments consistently through summary and delivery.
+- **Keep your place.** Resizing, rotating or changing theme preserves the selected item and draft. Key edits to the item and its parent project. Keep native text editing and keyboard activation intact. Undo names the last decision and returns to its subject without touching later notes.
+- **Recover safely.** For real reviews, retain unsaved fields until acknowledged. Offer recovery after interruption and wait for every save before sending. Keep the recipient visible. A summary links back to each item and shows its note. The Apps Kit example is temporary and sends nothing.
+
+Try a note, skip, rotation, changed verdict, Undo and summary jump. Repeat on a short landscape phone with the keyboard open. The app owns storage, delivery and the meaning of each verdict.
+
 `/js/apps.js` wires the dual-shape theme switch (`[data-theme-toggle]` on both `<input>` and `<button>`, `'darkMode'` key + `themechange` event), modals/sheets (`[data-open-modal]` / `[data-open-sheet]`, `[data-close-modal]` / `[data-close-sheet]`, backdrop click), toasts (`window.appToast()`), and touch swipe gestures (`window.appBindSwipe(el, { onLeft, onRight })`).
 
 **Promotion log** (newest first). When an element moves between levels, add a row.

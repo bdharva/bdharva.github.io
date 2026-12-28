@@ -65,6 +65,7 @@ sitemap: false
     overscroll-behavior-x: contain;
   }
   .preview-frame-shell {
+    box-sizing: content-box;
     flex-shrink: 0;
     margin: 0 auto;
     border: 1px solid var(--border-strong);
@@ -83,6 +84,9 @@ sitemap: false
     font: 10.5px var(--font-mono); color: var(--text-caption);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .preview-frame-shell { transition: none; }
+  }
   .hub-demo { border: 1px solid var(--border); border-radius: var(--radius-lg); }
   .hub-demo .hub-preview { display: grid; place-items: center; color: var(--text-caption); font: 11px var(--font-mono); }
 </style>
@@ -372,6 +376,7 @@ sitemap: false
         </div>
         <div class="app-subbar" id="vp-picker" role="tablist" aria-label="Viewport size" style="padding:0 16px;border-bottom:0;background:var(--bg-medium)">
           <button role="tab" aria-selected="true" data-vp="phone">390px Phone</button>
+          <button role="tab" aria-selected="false" data-vp="wide">844px Phone Landscape</button>
           <button role="tab" aria-selected="false" data-vp="tab-p">768px Tablet Portrait</button>
           <button role="tab" aria-selected="false" data-vp="tab-l">1024px Tablet Landscape</button>
           <button role="tab" aria-selected="false" data-vp="desk">1280px Desktop</button>
@@ -446,6 +451,45 @@ sitemap: false
   <footer class="app-modal-meta"><span>Refreshed Dec 21, 2026</span><a href="/">bdharva.com</a></footer>
 </dialog>
 
+<template id="review-example">
+  <header class="app-header">
+    <h1 class="app-title">Field <span>notes</span></h1>
+    <div class="app-header-actions">
+      <button class="button button-quiet" id="count" aria-haspopup="dialog">0 of 3 reviewed</button>
+      <button class="switch" data-theme-toggle aria-label="Dark mode"></button>
+    </div>
+  </header>
+  <main class="app-split is-media">
+    <section class="review-media" aria-label="Photo">
+      <div class="review-stage"><img id="photo" alt=""></div>
+      <nav class="review-progress" aria-label="Photos"></nav>
+    </section>
+    <section class="review-inspector" aria-label="Review photo">
+      <div class="review-cue">
+        <div class="review-meta"><span id="position"></span><span id="verdict" role="status"></span></div>
+        <h2 id="subject" aria-live="polite"></h2>
+        <p class="review-cue-text" id="question"></p>
+        <div class="segmented" role="group" aria-label="Verdict">
+          <button>Flag</button><button>Polish</button><button>Pass</button>
+        </div>
+        <label for="note">Notes</label>
+        <textarea class="input" rows="2" id="note" placeholder="What would you change?"></textarea>
+      </div>
+      <div class="app-dock">
+        <button class="button button-quiet" id="undo" disabled>Undo</button>
+        <button class="button button-primary" id="next">Next photo</button>
+      </div>
+    </section>
+  </main>
+  <dialog class="app-sheet" id="summary" aria-labelledby="summary-title">
+    <header class="app-sheet-header"><h2 id="summary-title">Review photos</h2><button class="button" data-close-sheet>Close</button></header>
+    <div class="app-sheet-body">
+      <div id="results"></div>
+      <p>Practice review. Nothing is sent. Reload to start over.</p>
+    </div>
+  </dialog>
+</template>
+
 <script src="/js/apps.js"></script>
 <script>
 (function () {
@@ -515,10 +559,110 @@ sitemap: false
 
   var VPS = {
     phone: { w: '390px', h: '660px', note: '390×660 · Phone tier (≤739px · 16px gutter)' },
+    wide: { w: '844px', h: '390px', note: '844×390 · Phone landscape · scroll sideways to see the full frame' },
     'tab-p': { w: '768px', h: '900px', note: '768×900 · Tablet Portrait (740–1024px · .app-split 2-pane, .app-split.is-media stacks)' },
     'tab-l': { w: '1024px', h: '660px', note: '1024×660 · Tablet Landscape (740–1024px · both splits 2-pane · scroll frame if narrow)' },
     desk: { w: '1280px', h: '640px', note: '1280×640 · Desktop tier (≥1025px · 52px gutter · scroll frame if narrow)' }
   };
+
+  // All review decisions stay in the example. The shared layer owns layout and touch behavior.
+  function demoReview() {
+    const $ = id => document.getElementById(id);
+    const photos = [
+      ['highpoints', 'First light', 'Sunlit road below the mountains', 'Does the road lead your eye into the mountains?'],
+      ['photos', 'The traverse', 'A hiker on a narrow trail above a valley', 'Can you spot the hiker against the slope?'],
+      ['home', 'The descent', 'A cyclist in red descending toward a lake', 'Does the red jacket stand out against the valley?']
+    ].map(([file, name, alt, ask]) => ({ src: '/assets/heros/' + file + '.webp', name, alt, ask, note: '', vote: '' }));
+    const choices = [...document.querySelectorAll('.segmented button')];
+    const edits = [];
+    let current = 0;
+    const rail = document.querySelector('.review-progress');
+    const thumbs = photos.map((photo, index) => {
+      const button = document.createElement('button');
+      const img = new Image();
+      img.src = photo.src;
+      img.alt = '';
+      button.append(img);
+      button.onclick = () => show(index);
+      rail.append(button);
+      return button;
+    });
+
+    function update() {
+      const vote = photos[current].vote;
+      $('verdict').textContent = vote || 'Unreviewed';
+      $('count').textContent = photos.filter(p => p.vote).length + ' of ' + photos.length + ' reviewed';
+      choices.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === vote)));
+      thumbs.forEach((button, i) => {
+        const p = photos[i];
+        button.setAttribute('aria-current', String(i === current));
+        button.setAttribute('aria-label', p.name + ', ' + (p.vote || 'unreviewed'));
+        button.dataset.mark = ({ Flag: '!', Polish: '✎', Pass: '✓' })[p.vote] || '';
+      });
+      const last = edits.at(-1);
+      $('undo').disabled = !last;
+      $('undo').textContent = last ? 'Undo ' + last.action : 'Undo';
+      $('undo').title = last ? 'Undo ' + last.action + ' on ' + photos[last.index].name : '';
+    }
+
+    function show(index) {
+      const p = photos[index];
+      if (!p) return;
+      current = index;
+      $('photo').alt = p.alt;
+      $('photo').src = p.src;
+      $('position').textContent = 'Photo ' + (index + 1) + ' / ' + photos.length;
+      $('subject').textContent = p.name;
+      $('question').textContent = p.ask;
+      $('note').value = p.note;
+      $('next').textContent = index === photos.length - 1 ? 'Summary' : 'Next photo';
+      document.querySelector('.review-cue').scrollTop = 0;
+      update();
+    }
+
+    function summary() {
+      $('results').replaceChildren(...photos.map((p, i) => {
+        const b = document.createElement('button');
+        b.className = 'app-list-row';
+        b.textContent = p.name + ' · ' + (p.vote || 'Unreviewed');
+        if (p.note.trim()) {
+          const excerpt = document.createElement('span');
+          excerpt.textContent = p.note.trim();
+          b.append(excerpt);
+        }
+        b.onclick = () => { $('summary').close(); show(i); thumbs[i].focus(); };
+        return b;
+      }));
+      $('summary').showModal();
+    }
+
+    $('note').oninput = e => { photos[current].note = e.target.value; };
+    choices.forEach(b => b.onclick = () => {
+      const p = photos[current];
+      const vote = p.vote === b.textContent ? '' : b.textContent;
+      edits.push({ index: current, before: p.vote, action: vote || 'clear' });
+      p.vote = vote;
+      update();
+    });
+    $('undo').onclick = () => {
+      const last = edits.pop();
+      photos[last.index].vote = last.before;
+      show(last.index);
+      if (!edits.length) thumbs[current].focus({ preventScroll: true });
+    };
+    $('count').onclick = summary;
+    $('next').onclick = () => current === photos.length - 1 ? summary() : show(current + 1);
+    rail.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      show(thumbs.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1));
+      thumbs[current].focus();
+    });
+    window.appBindSwipe(document.querySelector('.review-stage'), {
+      onLeft: () => show(current + 1), onRight: () => show(current - 1)
+    });
+    show(0);
+  }
 
   var COMPS = {
     split: {
@@ -537,10 +681,10 @@ sitemap: false
       inner: '<header class="app-header">\n    <h1 class="app-title">Song <span>Studio</span></h1>\n    <div class="app-header-actions">\n      <button class="button">Menu</button>\n      <button type="button" class="switch" data-theme-toggle aria-label="Dark mode"></button>\n    </div>\n  </header>\n  <div class="status-line"><span>Single 52px bar · zero double-stacked headers</span><span>TOP ROUTE</span></div>\n  <main style="padding:20px var(--gutter)">\n    <p style="font-size:13.5px;color:var(--text-muted);line-height:1.6">On phones (≤739px), the optional floating <code>.app-bottom-pill</code> appears at the bottom for 2–4 peer destinations (never stacked above <code>.app-dock</code>).</p>\n  </main>\n  <nav class="app-bottom-pill" aria-label="Primary">\n    <button aria-current="page">Inbox</button>\n    <button>Hub</button>\n    <button>Atlas</button>\n  </nav>'
     },
     deck: {
-      label: 'Zero-Scroll .review-deck + .app-dock + Swipe',
+      label: 'Review deck · independent navigation and verdicts',
       cls: 'review-deck',
-      inner: '<header class="app-header">\n    <button class="app-header-back"><span class="app-back-title" id="deck-title">&lt; Scene 04</span></button>\n    <div class="app-header-actions"><span class="eyebrow" id="deck-count" style="margin-right:6px">4 / 7</span><button type="button" class="switch" data-theme-toggle aria-label="Dark mode"></button></div>\n  </header>\n  <div class="review-progress" id="deck-prog">\n    <span class="review-progress-seg is-done"></span><span class="review-progress-seg is-done"></span><span class="review-progress-seg is-done"></span><span class="review-progress-seg is-active"></span><span class="review-progress-seg"></span><span class="review-progress-seg"></span><span class="review-progress-seg"></span>\n  </div>\n  <div class="review-stage" id="deck-stage">\n    <div style="width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%, rgba(30,200,150,0.3), rgba(8,8,8,0.96) 72%);font:500 12px var(--font-mono)">FULL-BLEED 16:9 STAGE · SWIPE ← / →</div>\n  </div>\n  <div class="review-cue">\n    <span class="eyebrow">Cue &amp; Action</span>\n    <p class="review-cue-text">Camera tracks across the porch at golden hour; warm tungsten spill on fretboard.</p>\n    <div class="review-chips"><button>Brief</button><button>Rules</button><button>Clock</button><button>Takes (3)</button></div>\n  </div>\n  <div class="app-dock">\n    <button class="button">Flag</button>\n    <button class="button">Meh</button>\n    <button class="button button-primary" id="deck-next">Approve &amp; Next</button>\n  </div>',
-      extraJs: 'var step=4;function upd(){var t=document.getElementById("deck-title"),c=document.getElementById("deck-count"),segs=document.querySelectorAll("#deck-prog .review-progress-seg");if(t)t.textContent="< Scene 0"+step;if(c)c.textContent=step+" / 7";segs.forEach(function(s,i){s.classList.toggle("is-done",i<step-1);s.classList.toggle("is-active",i===step-1);});}if(window.appBindSwipe){window.appBindSwipe(document.getElementById("deck-stage"),{onLeft:function(){if(step<7){step++;upd();}},onRight:function(){if(step>1){step--;upd();}}});}var nb=document.getElementById("deck-next");if(nb)nb.addEventListener("click",function(){step=step<7?step+1:1;upd();});'
+      inner: document.getElementById('review-example').innerHTML.trim(),
+      extraJs: '(' + demoReview.toString() + ')();'
     }
   };
 
@@ -556,10 +700,14 @@ sitemap: false
     shell.style.width = vp.w;
     shell.style.height = vp.h;
     caption.textContent = vp.note;
+    if (curComp === 'deck') caption.textContent += ' · Sample only. Switch sizes to keep reviewing. Changing examples resets the draft.';
+    if (frame.dataset.composition === curComp) return;
+    frame.dataset.composition = curComp;
     snippetLabel.textContent = comp.label;
     snippetCode.textContent = '<body class="' + comp.cls + '">\n  ' + comp.inner + '\n</body>';
     var isDark = document.documentElement.classList.contains('dark');
     var extra = comp.extraJs ? '<script>' + comp.extraJs + '<\/script>' : '';
+    if (curComp === 'deck') snippetCode.textContent = '<body class="review-deck">\n' + comp.inner + '\n<script src="/js/apps.js"><\/script>' + extra + '\n</body>';
     frame.srcdoc = '<!DOCTYPE html><html lang="en" class="' + (isDark ? 'dark' : '') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
       '<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">' +
       '<link rel="stylesheet" href="' + cssHref + '"></head><body class="' + comp.cls + '">' + comp.inner +

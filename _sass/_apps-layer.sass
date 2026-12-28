@@ -1128,8 +1128,12 @@ button.switch:not(:has(> i))::before
 	background: var(--border-strong)
 	overflow: hidden
 
-	&.is-done, &.is-active
+	&.is-done
 		background: var(--accent)
+
+	&.is-active
+		height: 5px
+		background: var(--accent-text)
 
 .review-stage
 	position: relative
@@ -1141,7 +1145,7 @@ button.switch:not(:has(> i))::before
 	color: var(--media-ink)
 	overflow: hidden
 	flex-shrink: 0
-	touch-action: pan-y
+	touch-action: pan-y pinch-zoom
 
 	img, video
 		display: block
@@ -1164,6 +1168,7 @@ button.switch:not(:has(> i))::before
 	overflow-y: auto
 
 .review-cue-text
+	flex-shrink: 0
 	font-size: 14px
 	line-height: 1.45
 	color: var(--text)
@@ -1173,6 +1178,7 @@ button.switch:not(:has(> i))::before
 	overflow: hidden
 
 .review-chips
+	flex-shrink: 0
 	display: flex
 	align-items: center
 	gap: 6px
@@ -1220,6 +1226,203 @@ button.switch:not(:has(> i))::before
 
 	.button-primary
 		flex: 1
+
+// Keep the subject visible while reviewing. Only the question and fields scroll.
+// Scope the short-landscape exception to review decks, never to other split views.
+.review-deck
+	> .app-header
+		flex: none
+		padding-block: max(4px, env(safe-area-inset-top, 0px)) 4px
+		padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px))
+
+	.button, .switch, .segmented button
+		min-height: 44px
+
+	.button-quiet
+		color: var(--text-body)
+		padding-inline: 8px
+
+	.switch
+		width: 44px
+
+	> .app-split.is-media
+		grid-template-columns: minmax(0, 1fr) clamp(320px, 32%, 460px)
+		grid-template-rows: minmax(0, 1fr)
+
+.review-media, .review-inspector
+	display: flex
+	flex-direction: column
+	min-width: 0
+	min-height: 0
+
+.review-media
+	background: var(--bg-medium)
+
+	.review-stage
+		flex: 1
+		min-height: 0
+		aspect-ratio: auto
+		max-height: none
+
+		img, video
+			position: absolute
+			inset: 0
+
+	.review-progress
+		justify-content: center
+		padding: 6px 0
+		gap: 8px
+
+		button
+			position: relative
+			width: 60px
+			height: 44px
+			padding: 4px
+			border: 0
+			background: none
+			cursor: pointer
+
+			img
+				display: block
+				width: 100%
+				height: 100%
+				object-fit: cover
+				border-radius: var(--radius-sm)
+
+			&[aria-current="true"] img
+				outline: 2px solid var(--accent-text)
+				outline-offset: 2px
+
+			&[data-mark]:not([data-mark=""])::after
+				content: attr(data-mark)
+				position: absolute
+				right: 0
+				bottom: 1px
+				width: 18px
+				border-radius: 50%
+				background: var(--bg)
+				color: var(--text)
+				font: 600 13px/18px var(--font-mono)
+
+.review-inspector
+	border-left: 1px solid var(--border)
+
+	.review-cue
+		gap: 8px
+		padding: clamp(16px, 2vw, 28px)
+		padding-right: unquote("max(clamp(16px, 2vw, 28px), env(safe-area-inset-right, 0px))")
+		overscroll-behavior: contain
+
+		> *
+			flex: none
+
+		h2
+			font-size: clamp(22px, 2vw, 30px)
+			line-height: 1.15
+			font-weight: var(--weight-heading)
+			letter-spacing: -0.04em
+
+		label
+			margin-top: 8px
+			color: var(--text-body)
+			font-size: 13px
+
+		textarea
+			resize: vertical
+			padding: 8px 10px
+			min-height: 44px
+			font-size: 16px
+
+	.review-meta
+		display: flex
+		justify-content: space-between
+		color: var(--text-body)
+		font: 500 12px/1.4 var(--font-mono)
+
+	.review-cue-text
+		display: block
+		overflow: visible
+		color: var(--text-body)
+		font-size: 15px
+
+	.segmented button
+		flex: 1
+		justify-content: center
+		padding: 0 4px
+		font-size: 14px
+		&:not([aria-pressed="true"])
+			color: var(--text-body)
+
+	.app-dock
+		padding-inline: 16px max(16px, env(safe-area-inset-right, 0px))
+
+@media (max-height: 740px)
+	.review-inspector
+		.review-cue
+			padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px 16px
+			gap: 5px
+			label
+				margin-top: 2px
+			textarea
+				height: 44px
+
+		.app-dock
+			padding-block: 5px max(5px, env(safe-area-inset-bottom, 0px))
+
+@media (max-height: 540px) and (min-width: 551px)
+	.review-deck > .app-split.is-media
+		grid-template-columns: minmax(0, 1fr) min(49%, 360px)
+
+@media (max-width: 550px), (max-width: $bp-app-tablet) and (orientation: portrait), (max-width: $bp-app-phone) and (min-height: 541px)
+	.review-deck > .app-split.is-media
+		grid-template-columns: minmax(0, 1fr)
+		grid-template-rows: auto minmax(0, 1fr)
+
+	.review-media .review-stage
+		flex: none
+		aspect-ratio: 16 / 9
+		max-height: 32vh
+		max-height: 32dvh
+
+	.review-inspector
+		border-left: 0
+
+@media (max-width: 550px) and (max-height: 600px)
+	.review-media .review-stage
+		max-height: 21vh
+		max-height: 21dvh
+
+// Compact landscape keeps the decision visible and lets the note scroll.
+@media (max-height: 360px) and (min-width: 551px)
+	.review-inspector .review-cue
+		padding-block: 6px
+		gap: 4px
+
+.review-deck .app-sheet .app-list-row
+	width: 100%
+	flex-direction: column
+	align-items: flex-start
+	justify-content: center
+	gap: 2px
+	padding-inline: 0
+	border: none
+	border-bottom: 1px solid var(--border)
+	background: none
+	text-align: left
+	color: var(--text)
+	cursor: pointer
+
+	&:hover
+		background: var(--hover-bg)
+
+	span
+		display: block
+		width: 100%
+		text-overflow: ellipsis
+		white-space: nowrap
+		overflow: hidden
+		color: var(--text-body)
+		font-size: 13px
 
 // Optional floating 2-4 tab bottom pill (strictly for multi-destination phone hubs; never stack with .app-dock).
 .app-bottom-pill
