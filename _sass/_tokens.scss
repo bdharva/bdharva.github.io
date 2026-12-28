@@ -31,10 +31,10 @@ $bp-app-tablet: 1024px;
 	--warn: #8f5c08;
 	--warn-bg: rgba(200, 150, 44, 0.10);
 	--warn-border: rgba(200, 150, 44, 0.30);
-	--danger: #b4483e;
+	--danger: #ac4138;
 	--danger-bg: rgba(180, 72, 62, 0.09);
 	--danger-border: rgba(180, 72, 62, 0.28);
-	--info: #2d6fa8;
+	--info: #28699f;
 	--info-bg: rgba(45, 111, 168, 0.09);
 	--info-border: rgba(45, 111, 168, 0.26);
 
@@ -67,12 +67,14 @@ $bp-app-tablet: 1024px;
 	--text-faint: rgb(0 5 10 / 0.30);
 
 	// Borders and fills
+	--border-control: rgba(0, 5, 10, 0.44); // added (2026-12): >=3:1 WCAG non-text boundary for inputs, buttons, idle state marks
 	--border-strong: rgba(0, 5, 10, 0.10);
 	--border: rgba(0, 5, 10, 0.08);
 	--border-soft: rgba(0, 5, 10, 0.06);
 	--border-faint: rgba(0, 5, 10, 0.04);
 	--hover-bg: rgba(0, 5, 10, 0.03);
 	--fill: rgba(0, 5, 10, 0.05);
+	--control-h: 34px; // added (2026-12): unified interactive control height (44px on phone/coarse)
 
 	// Type
 	--font-sans: 'DM Sans', system-ui, sans-serif;
@@ -178,6 +180,7 @@ html.dark {
 	--text-caption: rgb(255 255 255 / 0.35);
 	--text-faint: rgb(255 255 255 / 0.25);
 
+	--border-control: rgba(255, 255, 255, 0.38);
 	--border-strong: rgba(255, 255, 255, 0.10);
 	--border: rgba(255, 255, 255, 0.08);
 	--border-soft: rgba(255, 255, 255, 0.06);
@@ -197,8 +200,6 @@ html.dark {
 	:root {
 		--text-muted: rgb(0 5 10 / 0.63);
 		--text-caption: rgb(0 5 10 / 0.60);
-		--danger: #ac4138;
-		--info: #28699f;
 	}
 	html.dark {
 		--text-body: rgb(255 255 255 / 0.70);

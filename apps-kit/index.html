@@ -22,28 +22,27 @@ sitemap: false
   #kit-nav { position: sticky; top: var(--kit-top, 60px); z-index: 30; }
   .kit-sec:first-of-type { padding-top: 4px; }
   .kit-panel { margin: 12px 0 20px; }
-  #step-text, #print-state, #copies-hint { margin: 12px 0; }
+  #step-text, #print-state { margin: 12px 0; }
   #print-state { margin-bottom: 0; color: var(--text-body); }
-  #print:has([aria-invalid="true"]) #copies-hint { color: var(--danger); }
   .kit > section > h2 { text-wrap: balance; }
   .kit [role="tabpanel"]:focus-visible { outline-offset: -2px; }
   .kit .kit-specimen, .kit .row > *, .snippet-head > * { min-width: 0; }
   .kit :is(button, a, input, select, summary) { scroll-margin-top: calc(var(--kit-top, 60px) + 56px); }
   .kit .status-line { flex-wrap: wrap; }
   .kit .eyebrow, .kit code { overflow-wrap: anywhere; }
-  .kit .kit-note { line-height: 1.6; }
+  .kit .kit-note { line-height: 1.55; text-wrap: pretty; }
   .kit .snippet-head button { flex: none; }
   .kit .hub { padding-inline: clamp(16px, 3vw, 32px); }
   .kit .hub-heading { padding: 26px 0; }
   .kit .hub-heading h3 { font-size: 24px; font-weight: var(--weight-heading); }
   .kit .hub-gallery { padding: 22px 0; }
-  .kit .hub-card h3 { margin-top: 10px; font-size: 18px; font-weight: var(--weight-medium); }
+  .kit .hub-card h3 { margin-top: 10px; font-size: 18px; font-weight: var(--weight-medium); transition: color var(--t-base); }
   .kit .hub-card p { margin: 6px 0; }
   /* The kit demonstrates the shared layout inside a resizable panel. */
   .kit-workspace { container-type: inline-size; }
   .kit-width { display: flex; justify-content: flex-end; margin: -8px 0 6px; }
   .kit-width button[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-bg-soft); }
-  @container (max-width: 320px) {
+  @container (max-width: 36rem) {
     .kit-width:not(:has([aria-pressed="true"])) { display: none; }
   }
   .kit-album {
@@ -74,8 +73,8 @@ sitemap: false
   }
 
   .kit h2.kit-h { margin: 0 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.4px; }
-  .kit h3.kit-sub { margin: 24px 0 8px; font: 500 11px var(--font-mono); letter-spacing: 0.45px; text-transform: uppercase; color: var(--text-caption); }
-  .kit .kit-note { color: var(--text-muted); margin-bottom: 16px; max-width: 680px; font-size: 13.5px; }
+  .kit h3.kit-sub { margin: 24px 0 8px; font: 500 var(--fs-mono) var(--font-mono); letter-spacing: var(--tracking-mono-wide); text-transform: uppercase; color: var(--text-caption); }
+  .kit .kit-note { color: var(--text-muted); margin-bottom: 16px; max-width: 62ch; font-size: 14.5px; }
   .kit .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .kit code { font: 12px var(--font-mono); color: var(--text-muted); }
   .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr)); gap: 10px; }
@@ -112,6 +111,7 @@ sitemap: false
     display: flex; flex-direction: column; gap: 0;
     border-bottom: 1px solid var(--border); background: var(--bg);
   }
+  #comp-picker { flex-wrap: wrap; row-gap: 0; }
   .preview-stage {
     padding: clamp(6px, 2vw, 20px); background: var(--bg-medium);
     display: flex; overflow-x: auto;
@@ -125,7 +125,6 @@ sitemap: false
     border-radius: var(--radius-xl);
     background: var(--bg);
     overflow: hidden;
-    box-shadow: var(--shadow-card-hover);
     transition: width 0.25s var(--ease-spring), height 0.25s var(--ease-spring);
   }
   .preview-frame-shell iframe {
@@ -182,7 +181,7 @@ sitemap: false
 
     <div class="kit-workspace">
       <div class="kit-width" role="group" aria-label="Example width">
-        <button class="button button-quiet" id="narrow" aria-pressed="false">320 px panel</button>
+        <button class="button button-quiet" id="narrow" aria-pressed="false">Try 320 px</button>
       </div>
       <div class="kit-album" id="album">
         <div class="app-toolbar" id="album-bar">
@@ -286,7 +285,7 @@ sitemap: false
           <button type="button" class="switch" data-theme-toggle aria-label="Dark mode" aria-pressed="false"></button>
           <code>&lt;button class="switch"&gt;</code>
         </div>
-        <span class="eyebrow">html.dark · localStorage['darkMode']</span>
+        <code>html.dark · localStorage['darkMode']</code>
       </div>
       <details class="calm-drawer snippet-wrap">
         <summary><span>Theme switch markup</span></summary>
@@ -378,18 +377,16 @@ sitemap: false
       </div>
 
       <h3 class="kit-sub">Summary across a pane</h3>
-      <div style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden">
-        <div class="status-line" style="padding-left:14px;padding-right:14px;border-bottom:0">
-          <span><span class="sdot sdot-accent" style="margin-right:7px"></span>3 active sessions · 0 pending approvals</span>
-          <span>SYNCED 17:46</span>
-        </div>
+      <div class="status-line" style="padding-inline:0;border-bottom:0">
+        <span><span class="sdot sdot-accent" style="margin-right:7px"></span>3 active sessions · 0 pending approvals</span>
+        <span>SYNCED 17:46</span>
       </div>
 
       <details class="calm-drawer snippet-wrap">
         <summary><span>Status markup</span></summary>
         <div class="snippet-head"><span class="eyebrow">Status examples</span><button class="button button-quiet" data-copy-snippet><svg class="icon"><use href="#icon-copy"/></svg>Copy</button></div>
-        <pre class="snippet-code">&lt;!-- Tier 1: ambient dot --&gt;
-&lt;span class="sdot sdot-working" aria-label="Working"&gt;&lt;/span&gt;
+        <pre class="snippet-code">&lt;!-- Tier 1: ambient dot beside visible label --&gt;
+&lt;span class="sdot sdot-working" aria-hidden="true"&gt;&lt;/span&gt; Working
 
 &lt;!-- Tier 2: informational capsule (never solid mint CTA) --&gt;
 &lt;span class="status-pill is-warn"&gt;&lt;span class="sdot sdot-warn"&gt;&lt;/span&gt;Your turn to select&lt;/span&gt;
@@ -409,19 +406,22 @@ sitemap: false
     <h2 class="kit-h">Controls and feedback</h2>
     <p class="kit-note">One primary action commits the change. A quiet action undoes it. A field that needs attention keeps its explanation beside it.</p>
     <form class="kit-specimen" id="print" novalidate>
-      <div class="row" style="align-items:flex-end">
+      <div class="row" style="align-items:flex-start">
         <div class="field">
           <label for="copies">Prints</label>
-          <input class="input" id="copies" type="number" min="1" max="12" value="2" required aria-describedby="copies-hint">
+          <input class="input" id="copies" type="number" min="1" max="12" value="2" required aria-describedby="copies-hint" style="width:92px">
+          <p id="copies-hint" class="field-hint" role="status">Choose 1 to 12 prints. Changes last until reload.</p>
         </div>
         <div class="field"><label for="paper">Paper</label><select class="select" id="paper"><option>Matte</option><option>Gloss</option></select></div>
-        <div class="segmented" id="seg" role="group" aria-label="Print size in inches">
-          <button type="button" aria-pressed="true">4 × 6</button>
-          <button type="button" aria-pressed="false">5 × 7</button>
+        <div class="field">
+          <span class="label" id="size-label">Size</span>
+          <div class="segmented" id="seg" role="group" aria-labelledby="size-label">
+            <button type="button" aria-pressed="true">4 × 6</button>
+            <button type="button" aria-pressed="false">5 × 7</button>
+          </div>
         </div>
       </div>
-      <p id="copies-hint" class="field-hint" role="status">Choose 1 to 12 prints. This example keeps changes until reload.</p>
-      <div class="row">
+      <div class="row" style="margin-top:14px">
         <button class="button button-primary" type="submit">Apply</button>
         <button class="button" type="button" data-open-sheet="demo-sheet">Details</button>
         <button class="button button-quiet" type="button" id="undo-print" disabled>Undo</button>
@@ -444,11 +444,11 @@ sitemap: false
         </div>
         <div class="app-subbar" id="vp-picker" role="group" aria-label="Viewport size" style="padding:0 16px;border-bottom:0;background:var(--bg-medium)">
           <button aria-pressed="true" data-vp="fit">Fit pane</button>
-          <button aria-pressed="false" data-vp="phone">390px Phone</button>
-          <button aria-pressed="false" data-vp="wide">844px Phone Landscape</button>
-          <button aria-pressed="false" data-vp="tab-p">768px Tablet Portrait</button>
-          <button aria-pressed="false" data-vp="tab-l">1024px Tablet Landscape</button>
-          <button aria-pressed="false" data-vp="desk">1280px Desktop</button>
+          <button aria-pressed="false" data-vp="phone">390 px phone</button>
+          <button aria-pressed="false" data-vp="wide">844 px landscape</button>
+          <button aria-pressed="false" data-vp="tab-p">768 px tablet</button>
+          <button aria-pressed="false" data-vp="tab-l">1024 px tablet</button>
+          <button aria-pressed="false" data-vp="desk">1280 px desktop</button>
         </div>
       </div>
       <div class="preview-stage">
@@ -478,11 +478,11 @@ sitemap: false
         <div class="hub-heading"><h3>Map Room</h3><span class="eyebrow">Two studies</span></div>
         <div class="hub-gallery">
           <a class="hub-card" href="/map-room/flights/">
-            <div class="hub-preview"><img data-preview-theme="light" loading="lazy" src="/map-room/previews/flights-light.webp" alt=""><img data-preview-theme="dark" loading="lazy" src="/map-room/previews/flights-dark.webp" alt=""></div>
+            <div class="hub-preview"><img data-preview-theme="light" src="/map-room/previews/flights-light.webp" alt=""><img data-preview-theme="dark" src="/map-room/previews/flights-dark.webp" alt=""></div>
             <h3>Flights</h3><p>Follow each flight across the globe.</p>
           </a>
           <a class="hub-card" href="/map-room/county-counting/">
-            <div class="hub-preview"><img data-preview-theme="light" loading="lazy" src="/map-room/previews/counties-light.webp" alt=""><img data-preview-theme="dark" loading="lazy" src="/map-room/previews/counties-dark.webp" alt=""></div>
+            <div class="hub-preview"><img data-preview-theme="light" src="/map-room/previews/counties-light.webp" alt=""><img data-preview-theme="dark" src="/map-room/previews/counties-dark.webp" alt=""></div>
             <h3>Counties</h3><p>Watch the map fill in with each visit.</p>
           </a>
         </div>
@@ -507,7 +507,6 @@ sitemap: false
     <p role="tabpanel" id="settings" tabindex="0" aria-labelledby="tab-settings"></p>
     <p role="tabpanel" id="finishes" tabindex="0" aria-labelledby="tab-paper" hidden>Matte softens reflections. Gloss gives colors a brighter finish and shows more glare.</p>
   </div>
-  <footer class="app-sheet-footer"><button class="button" data-close-sheet>Done</button></footer>
 </dialog>
 
 <dialog class="app-modal" id="info-dialog" aria-labelledby="info-dialog-title">
@@ -528,14 +527,17 @@ sitemap: false
   <main class="app-split">
     <section class="app-panel">
       <h2 class="eyebrow">Locations</h2>
-      <div class="app-group" style="margin-top:12px">
-        <a href="#ridge" class="app-list-row"><span class="app-row-body"><span class="app-row-title">The ridge</span></span><span class="app-row-meta">01</span></a>
-        <a href="#valley" class="app-list-row"><span class="app-row-body"><span class="app-row-title">The valley</span></span><span class="app-row-meta">02</span></a>
+      <div class="app-group" id="loc-list" style="margin-top:12px">
+        <button type="button" class="app-list-row" data-loc="0" aria-current="true" style="width:100%;border:0;border-bottom:1px solid var(--border);background:var(--accent-bg-soft);text-align:left;cursor:pointer"><span class="app-row-body"><span class="app-row-title">The ridge</span><span class="app-row-sub">Above the tree line</span></span><span class="app-row-meta">01</span></button>
+        <button type="button" class="app-list-row" data-loc="1" style="width:100%;border:0;border-bottom:1px solid var(--border);background:none;text-align:left;cursor:pointer"><span class="app-row-body"><span class="app-row-title">The valley</span><span class="app-row-sub">Road at sunrise</span></span><span class="app-row-meta">02</span></button>
+        <button type="button" class="app-list-row" data-loc="2" style="width:100%;border:0;background:none;text-align:left;cursor:pointer"><span class="app-row-body"><span class="app-row-title">The descent</span><span class="app-row-sub">Drop toward the lake</span></span><span class="app-row-meta">03</span></button>
       </div>
     </section>
     <aside class="app-panel" style="background:var(--bg-medium)">
-      <section id="ridge" tabindex="-1" class="app-section"><h2>The ridge</h2><p>The path curves across the grass above the tree line.</p></section>
-      <section id="valley" tabindex="-1" class="app-section"><h2>The valley</h2><p>The road runs into the sun below the mountains.</p></section>
+      <div class="eyebrow" id="loc-eyebrow">Location 01</div>
+      <h2 id="loc-title" style="margin:6px 0 12px;font-size:20px;font-weight:600;letter-spacing:-0.3px">The ridge</h2>
+      <img id="loc-photo" src="/assets/heros/photos.webp" alt="Hiker on a green slope" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-md)">
+      <p id="loc-copy" style="margin-top:12px;color:var(--text-body)">The path curves across the grass above the tree line.</p>
     </aside>
   </main>
 </template>
@@ -549,11 +551,11 @@ sitemap: false
       <img style="width:100%;aspect-ratio:16/9;object-fit:cover" src="/assets/heros/highpoints.webp" alt="Sunlit road below the mountains">
     </section>
     <aside class="app-panel">
-      <div class="eyebrow">Photo 01</div><h2>First light</h2>
+      <div class="eyebrow">Photo 01</div><h2 style="margin-top:6px;font-size:20px;font-weight:600;letter-spacing:-0.3px">First light</h2>
       <div class="field app-section" style="margin-top:16px">
         <label for="caption">Caption</label>
-        <input class="input" id="caption" value="A valley at sunrise">
-        <p class="field-hint">Edit the caption and switch viewport sizes. Your text stays with the photograph.</p>
+        <input class="input" id="caption" value="A valley at sunrise" aria-describedby="caption-hint">
+        <p class="field-hint" id="caption-hint">Edit the caption and switch viewport sizes. Your text stays with the photograph.</p>
       </div>
     </aside>
   </main>
@@ -562,22 +564,23 @@ sitemap: false
   <header class="app-header">
     <h1 class="app-title">Field <span>notes</span></h1>
     <div class="app-header-actions">
+      <button class="switch" data-theme-toggle aria-label="Dark mode"></button>
       <button class="icon-button" data-open-sheet="about" aria-label="About this collection">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
       </button>
-      <button class="switch" data-theme-toggle aria-label="Dark mode"></button>
     </div>
   </header>
-  <main class="app-panel" style="padding-bottom:88px">
-    <h2 id="location">The ridge</h2>
-    <img id="landscape" src="/assets/heros/photos.webp" alt="Hiker above a green valley" style="width:100%;margin-top:12px">
-  </main>
-  <nav class="app-bottom-pill" aria-label="Location">
+  <nav class="app-bottom-pill is-adaptive" aria-label="Location">
     <button aria-current="page">The ridge</button>
     <button>The valley</button>
   </nav>
+  <main class="app-panel" style="padding-bottom:88px">
+    <h2 id="location" style="font-size:20px;font-weight:600;letter-spacing:-0.3px">The ridge</h2>
+    <img id="landscape" src="/assets/heros/photos.webp" alt="Hiker above a green valley" style="width:100%;max-width:720px;border-radius:var(--radius-md);margin-top:12px">
+  </main>
   <dialog class="app-sheet" id="about" aria-labelledby="about-title">
-    <header class="app-sheet-header"><h2 id="about-title">Two routes</h2><button class="button" data-close-sheet>Close</button></header>
+    <div class="app-sheet-handle" aria-hidden="true"></div>
+    <header class="app-sheet-header"><h2 id="about-title">Two routes</h2><button class="icon-button" data-close-sheet aria-label="Close"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
     <div class="app-sheet-body">Photographs from the trail and the road.</div>
   </dialog>
 </template>
@@ -612,10 +615,11 @@ sitemap: false
     </section>
   </main>
   <dialog class="app-sheet" id="summary" aria-labelledby="summary-title">
-    <header class="app-sheet-header"><h2 id="summary-title">Review photos</h2><button class="button" data-close-sheet>Close</button></header>
+    <div class="app-sheet-handle" aria-hidden="true"></div>
+    <header class="app-sheet-header"><h2 id="summary-title">Review photos</h2><button class="icon-button" data-close-sheet aria-label="Close"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
     <div class="app-sheet-body">
       <div id="results"></div>
-      <p>Practice review. Nothing is sent. Reload to start over.</p>
+      <p style="margin-top:14px;font-size:13px;color:var(--text-muted)">Practice review. Nothing is sent. Reload to start over.</p>
     </div>
   </dialog>
 </template>
@@ -660,7 +664,7 @@ sitemap: false
     byId('nav-code').textContent = ['library-tabs', 'recent', 'archive'].map(standalone).join('\n\n');
     byId('narrow').onclick = function () {
       const narrow = byId('album').classList.toggle('narrow');
-      this.title = narrow ? 'Return to full width' : 'Narrow this example';
+      this.textContent = narrow ? 'Full width' : 'Try 320 px';
       this.setAttribute('aria-pressed', String(narrow));
     };
     byId('all-photos').onclick = () => { onlyPicks = false; render(); };
@@ -758,12 +762,19 @@ sitemap: false
       }
     };
     undo.onclick = () => {
-      applied.pop();
+      const removed = applied.pop();
       const p = applied.at(-1);
-      input.value = p.copies;
-      paper.value = p.paper;
-      choose(p.size);
-      refresh();
+      const draftUnchanged = input.value === removed.copies && paper.value === removed.paper && size === removed.size;
+      if (draftUnchanged) {
+        input.value = p.copies;
+        paper.value = p.paper;
+        choose(p.size);
+        refresh();
+        window.appToast('Reverted print settings');
+      } else {
+        refresh();
+        window.appToast('Reverted applied settings · draft kept');
+      }
       if (undo.disabled) input.focus();
     };
     apply();
@@ -788,7 +799,7 @@ sitemap: false
   const nav = document.getElementById('kit-nav');
   const links = [...nav.querySelectorAll('a')];
   function markSection() {
-    const top = nav.getBoundingClientRect().bottom + 24;
+    const top = nav.getBoundingClientRect().bottom + Math.min(180, window.innerHeight * 0.28);
     const current = links.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= top).at(-1) || links[0];
     if (current.hasAttribute('aria-current')) return;
     links.forEach(a => a.removeAttribute('aria-current'));
@@ -868,11 +879,13 @@ sitemap: false
         const p = photos[i];
         button.setAttribute('aria-current', String(i === current));
         button.setAttribute('aria-label', p.name + ', ' + (p.vote || 'unreviewed'));
-        button.dataset.mark = ({ Flag: '!', Polish: '✎', Pass: '✓' })[p.vote] || '';
+        button.dataset.mark = ({ Flag: '!', Polish: '~', Pass: '✓' })[p.vote] || '';
       });
       const last = edits.at(-1);
       $('undo').disabled = !last;
-      $('undo').textContent = last ? 'Undo ' + last.action : 'Undo';
+      const num = last ? '0' + (last.index + 1) : '';
+      $('undo').textContent = last ? 'Undo ' + last.action + ' · ' + num : 'Undo';
+      $('undo').setAttribute('aria-label', last ? 'Undo ' + last.action + ' on ' + photos[last.index].name : 'Undo');
       $('undo').title = last ? 'Undo ' + last.action + ' on ' + photos[last.index].name : '';
     }
 
@@ -935,6 +948,32 @@ sitemap: false
     show(0);
   }
 
+  function demoSplit() {
+    const items = [
+      { id: '01', title: 'The ridge', img: '/assets/heros/photos.webp', alt: 'Hiker on a green slope', copy: 'The path curves across the grass above the tree line.' },
+      { id: '02', title: 'The valley', img: '/assets/heros/highpoints.webp', alt: 'Sunlit road below the mountains', copy: 'The road runs into the sun below the mountains.' },
+      { id: '03', title: 'The descent', img: '/assets/heros/home.webp', alt: 'Cyclist descending toward a lake', copy: 'The last stretch of trail drops toward the lake.' }
+    ];
+    const rows = [...document.querySelectorAll('#loc-list button')];
+    rows.forEach((btn, i) => {
+      btn.onclick = () => {
+        const item = items[i];
+        rows.forEach((r, j) => {
+          const active = j === i;
+          if (active) r.setAttribute('aria-current', 'true');
+          else r.removeAttribute('aria-current');
+          r.style.background = active ? 'var(--accent-bg-soft)' : 'none';
+        });
+        document.getElementById('loc-eyebrow').textContent = 'Location ' + item.id;
+        document.getElementById('loc-title').textContent = item.title;
+        const img = document.getElementById('loc-photo');
+        img.src = item.img;
+        img.alt = item.alt;
+        document.getElementById('loc-copy').textContent = item.copy;
+      };
+    });
+  }
+
   function demoHeader() {
     const places = [...document.querySelectorAll('.app-bottom-pill button')];
     const photo = document.getElementById('landscape');
@@ -953,7 +992,8 @@ sitemap: false
     split: {
       label: 'List and detail',
       cls: 'app-shell',
-      inner: document.getElementById('split-example').innerHTML.trim()
+      inner: document.getElementById('split-example').innerHTML.trim(),
+      extraJs: '(' + demoSplit.toString() + ')();'
     },
     media: {
       label: 'Wide media',

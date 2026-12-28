@@ -26,8 +26,8 @@ The aesthetic is **quiet, editorial, and engineered**: warm off-black on near-wh
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `--warn` / `--warn-bg` / `--warn-border` | `#8f5c08` · `rgba(200,150,44,.10/.30)` | `#eab349` · `rgba(234,179,73,.12/.32)` | Attention, pending approval, capacity warning (`5.67:1` AA on white / `5.20:1` on `--warn-bg`; never CTA buttons). |
-| `--danger` / `--danger-bg` / `--danger-border` | `#b4483e` · `rgba(180,72,62,.09/.28)` | `#e2786e` · `rgba(226,120,110,.12/.32)` | Error, blocked, destructive confirmation cue. |
-| `--info` / `--info-bg` / `--info-border` | `#2d6fa8` · `rgba(45,111,168,.09/.26)` | `#6aa9e0` · `rgba(106,169,224,.12/.30)` | Neutral informational status cue. |
+| `--danger` / `--danger-bg` / `--danger-border` | `#ac4138` · `rgba(180,72,62,.09/.28)` | `#e2786e` · `rgba(226,120,110,.12/.32)` | Error, blocked, destructive confirmation cue. |
+| `--info` / `--info-bg` / `--info-border` | `#28699f` · `rgba(45,111,168,.09/.26)` | `#6aa9e0` · `rgba(106,169,224,.12/.30)` | Neutral informational status cue. |
 
 **Surfaces (Light)**
 | Token | Value | Notes |
@@ -520,10 +520,10 @@ These aren't CSS but they are part of the design system and are visible on every
   --warn: #8f5c08;
   --warn-bg: rgba(200, 150, 44, 0.10);
   --warn-border: rgba(200, 150, 44, 0.30);
-  --danger: #b4483e;
+  --danger: #ac4138;
   --danger-bg: rgba(180, 72, 62, 0.09);
   --danger-border: rgba(180, 72, 62, 0.28);
-  --info: #2d6fa8;
+  --info: #28699f;
   --info-bg: rgba(45, 111, 168, 0.09);
   --info-border: rgba(45, 111, 168, 0.26);
 
@@ -540,10 +540,12 @@ These aren't CSS but they are part of the design system and are visible on every
   --ink: 0 5 10;
 
   /* Border alphas */
+  --border-control: rgba(0, 5, 10, 0.44);
   --border-strong: rgba(0, 5, 10, 0.10);
   --border: rgba(0, 5, 10, 0.08);
   --border-soft: rgba(0, 5, 10, 0.06);
   --border-faint: rgba(0, 5, 10, 0.04);
+  --control-h: 34px;
 
   /* Type */
   --font-sans: 'DM Sans', system-ui, sans-serif;
@@ -621,12 +623,15 @@ html.dark {
   --bg-overlay: rgba(20, 20, 19, 0.96);
   --scrim: rgba(0, 0, 0, 0.62);
   --ink: 255 255 255;
+  --border-control: rgba(255, 255, 255, 0.38);
   --border-strong: rgba(255, 255, 255, 0.10);
   --border: rgba(255, 255, 255, 0.08);
   --border-soft: rgba(255, 255, 255, 0.06);
   --border-faint: rgba(255, 255, 255, 0.04);
   --shadow-card-hover: 0 2px 16px rgba(0, 0, 0, 0.20);
+  --shadow-app-hover: 0 1px 8px rgba(0, 0, 0, 0.20);
   --shadow-modal: 0 12px 48px rgba(0, 0, 0, 0.40);
+  --shadow-popover: 0 8px 32px rgba(0, 0, 0, 0.30), 0 2px 8px rgba(0, 0, 0, 0.20);
 }
 ```
 
@@ -780,7 +785,7 @@ House and Tulpa both pair the current object with tools. Ivy Studio and Short St
 
 **Typography and spacing.** DM Sans carries the task. Use 18–20 px semibold for section headings, 14–16 px regular for instructions and 13–14 px medium for controls. Use JetBrains Mono at `--fs-mono` for short labels, dates and measured values. Keep a label close to its field, about 4–6 px. Leave 8–12 px between related controls and 20–32 px before a new group. A change in spacing or weight usually gives enough separation. Add a single hairline for a list of peers.
 
-**Tools in a narrow pane.** Place `.app-nav`, `.app-context` and `.app-tools` inside `.app-toolbar`, in that order. At 36rem of available content width or less the context moves to a separate line. A `.tool-label` inside an icon button remains available to assistive technology. Add `.keep-label` to the most important one to keep it visible down to 22rem. Use this only for recognizable icons. Give unfamiliar commands a visible name in a sheet. Keep the action count small enough to fit at 320 px. Leave one full word visible for each primary view.
+**Tools in a narrow pane.** Place `.app-nav`, `.app-context` and `.app-tools` inside `.app-toolbar`, in that order. At 36rem of available content width or less the context moves to a separate line. A `.tool-label` inside an icon button remains available to assistive technology. Add `.keep-label` to the most important one to keep it visible down to 20rem (staying legible on a 390 px phone and collapsing at 320 px). Use this only for recognizable icons. Give unfamiliar commands a visible name in a sheet. Keep the action count small enough to fit at 320 px. Leave one full word visible for each primary view.
 
 **Icon construction.** Use the house Lucide-style paths on a 24-unit square, with 1.5-unit strokes, rounded caps and joins. Render the glyph at 18 px inside a 34 px desktop or 44 px touch control. Mark decorative SVGs `aria-hidden="true"` and name the button. Use the darker mint ink for keyboard focus on light surfaces. Pair selection with an underline, shape change or explicit text.
 
@@ -805,7 +810,7 @@ Use `aria-describedby` to connect a field to a persistent `.field-hint`. On an i
 
 **App colors and type**
 
-The `app-readable-ink` mixin in `_tokens.scss` adjusts body, muted, caption, danger and info ink only in the app layer. The editorial scale in §5 stays independent. Check composited colors on the page, inset pane and card in each theme with `node _checks/contrast.cjs _site` after building. Use 4.5:1 as the floor for these text roles. Test a new surface before reusing a token on it.
+The `app-readable-ink` mixin in `_tokens.scss` adjusts body, muted, and caption ink only in the app layer. The editorial scale in §5 stays independent. Check composited text (≥4.5:1) and non-text control/indicator boundaries (`--border-control`, status dots, focus rings, active rules ≥3.0:1) on the page, inset pane and card in each theme with `node _checks/contrast.cjs _site` after building. Test a new surface before reusing a token on it.
 
 
 | Token | Light → dark | Use |

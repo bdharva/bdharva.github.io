@@ -75,7 +75,56 @@
 		selectTab(tabs[index]);
 	}
 
+	function bindSheetDrag() {
+		var sheet = null;
+		var startY = 0;
+		var deltaY = 0;
+		document.addEventListener('touchstart', function (event) {
+			if (!event.touches || event.touches.length !== 1) return;
+			var handle = event.target.closest('.app-sheet-handle');
+			if (!handle) return;
+			var dialog = handle.closest('dialog.app-sheet[open]');
+			if (!dialog) return;
+			sheet = dialog;
+			startY = event.touches[0].clientY;
+			deltaY = 0;
+			sheet.style.transition = 'none';
+		}, { passive: true });
+		document.addEventListener('touchmove', function (event) {
+			if (!sheet || !event.touches || event.touches.length !== 1) return;
+			deltaY = Math.max(0, event.touches[0].clientY - startY);
+			sheet.style.transform = 'translateY(' + deltaY + 'px)';
+		}, { passive: true });
+		function finishDrag() {
+			if (!sheet) return;
+			var target = sheet;
+			var moved = deltaY;
+			sheet = null;
+			deltaY = 0;
+			target.style.transition = '';
+			target.style.transform = '';
+			if (moved > 64) target.close();
+		}
+		document.addEventListener('touchend', finishDrag, { passive: true });
+		document.addEventListener('touchcancel', finishDrag, { passive: true });
+	}
+
+	function ensureToast() {
+		var el = document.querySelector('.toast');
+		if (!el) {
+			el = document.createElement('div');
+			el.className = 'toast';
+			el.setAttribute('role', 'status');
+			el.setAttribute('aria-live', 'polite');
+			if ('popover' in HTMLElement.prototype) el.setAttribute('popover', 'manual');
+			document.body.appendChild(el);
+		}
+		return el;
+	}
+
 	function init() {
+		ensureToast();
+		bindSheetDrag();
 		document.addEventListener('keydown', moveTab);
 		document.addEventListener('click', function (event) {
 			var tab = event.target.closest('[data-app-tabs] [role="tab"]');
@@ -129,17 +178,27 @@
 
 	var toastTimer;
 	window.appToast = function (message) {
-		var el = document.querySelector('.toast');
-		if (!el) {
-			el = document.createElement('div');
-			el.className = 'toast';
-			el.setAttribute('role', 'status');
-			document.body.appendChild(el);
+		var el = ensureToast();
+		el.textContent = '';
+		if (el.hasAttribute('popover') && typeof el.showPopover === 'function') {
+			try {
+				if (el.matches(':popover-open')) el.hidePopover();
+				el.showPopover();
+			} catch (e) {}
 		}
 		el.textContent = message;
 		el.classList.add('is-visible');
 		clearTimeout(toastTimer);
-		toastTimer = setTimeout(function () { el.classList.remove('is-visible'); }, 2400);
+		toastTimer = setTimeout(function () {
+			el.classList.remove('is-visible');
+			if (el.hasAttribute('popover') && typeof el.hidePopover === 'function') {
+				setTimeout(function () {
+					if (!el.classList.contains('is-visible')) {
+						try { el.hidePopover(); } catch (e) {}
+					}
+				}, 220);
+			}
+		}, 2400);
 	};
 
 	// Lightweight horizontal swipe detector for .review-deck stages.

@@ -169,8 +169,8 @@ html.dark .app-logo img
 		color: var(--accent-text)
 
 .app-by
-	font: var(--weight-body) 10px var(--font-sans)
-	letter-spacing: 1px
+	font: var(--weight-body) 11px var(--font-sans)
+	letter-spacing: 0
 	color: var(--text-caption)
 	white-space: nowrap
 	transition: color var(--t-base)
@@ -245,9 +245,9 @@ html.dark .app-logo img
 	align-items: center
 	justify-content: center
 	gap: 6px
-	min-height: 34px
+	min-height: var(--control-h)
 	padding: 0 14px
-	border: 1px solid var(--border)
+	border: 1px solid var(--border-control)
 	border-radius: var(--radius-md)
 	background: var(--bg-card)
 	color: var(--text)
@@ -258,7 +258,7 @@ html.dark .app-logo img
 	transition: border-color var(--t-base), background var(--t-base), color var(--t-base)
 
 	&:hover
-		border-color: var(--border-strong)
+		border-color: var(--text-muted)
 		background: var(--hover-bg)
 
 	&:disabled
@@ -285,9 +285,11 @@ html.dark .app-logo img
 // Segmented control: buttons with aria-pressed inside a .segmented group.
 .segmented
 	display: inline-flex
+	align-items: stretch
+	min-height: var(--control-h)
 	padding: 2px
 	gap: 2px
-	border: 1px solid var(--border)
+	border: 1px solid var(--border-control)
 	border-radius: var(--radius-lg)
 	background: var(--bg-card)
 
@@ -295,7 +297,7 @@ html.dark .app-logo img
 		display: inline-flex
 		align-items: center
 		gap: 6px
-		min-height: 30px
+		min-height: calc(var(--control-h) - 6px)
 		padding: 0 12px
 		border: 0
 		border-radius: var(--radius-md)
@@ -392,17 +394,21 @@ button.switch:not(:has(> i))::before
 .input, .select
 	min-width: 0
 	max-width: 100%
-	min-height: 34px
+	min-height: var(--control-h)
 	padding: 0 10px
-	border: 1px solid var(--border)
+	border: 1px solid var(--border-control)
 	border-radius: var(--radius-md)
 	background: var(--bg-card)
 	color: var(--text)
 	font-size: 13px
 	transition: border-color var(--t-base)
 
+	&::placeholder
+		color: var(--text-caption)
+		opacity: 1
+
 	&:hover
-		border-color: var(--border-strong)
+		border-color: var(--text-muted)
 
 	&:focus
 		border-color: var(--accent-text)
@@ -415,25 +421,34 @@ button.switch:not(:has(> i))::before
 .input[aria-invalid="true"], .select[aria-invalid="true"]
 	border-color: var(--danger)
 
+	&:focus
+		border-color: var(--danger)
+
+	&:focus-visible
+		outline-color: var(--danger)
+
 .field:has([aria-invalid="true"]) .field-hint
 	color: var(--danger)
 
 .select
-	padding-right: 28px
+	padding-right: 30px
 	appearance: none
-	background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%)
-	background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%
-	background-size: 5px 5px
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23596066' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.25 8 9.75l3.5-3.5'/%3E%3C/svg%3E")
+	background-position: right 9px center
+	background-size: 14px 14px
 	background-repeat: no-repeat
+
+html.dark .select
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239c9c9a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.25 8 9.75l3.5-3.5'/%3E%3C/svg%3E")
 
 // Search: <label class="search"><svg class="icon">...</svg><input type="search"></label>
 .search
 	display: flex
 	align-items: center
 	gap: 8px
-	min-height: 36px
+	min-height: var(--control-h)
 	padding: 0 10px
-	border: 1px solid var(--border)
+	border: 1px solid var(--border-control)
 	border-radius: var(--radius-lg)
 	background: var(--bg-card)
 	color: var(--text-caption)
@@ -451,6 +466,10 @@ button.switch:not(:has(> i))::before
 		background: none
 		color: var(--text)
 		font-size: 13px
+
+		&::placeholder
+			color: var(--text-caption)
+			opacity: 1
 
 
 // ------------------------------------------------------------
@@ -535,8 +554,10 @@ button.switch:not(:has(> i))::before
 		align-items: center
 		gap: 6px
 		min-height: 40px
-		padding: 0 2px
+		padding: 0 6px
+		margin-inline: -4px
 		border: 0
+		border-radius: var(--radius-sm)
 		background: none
 		color: var(--text-muted)
 		font-size: 13px
@@ -558,8 +579,8 @@ button.switch:not(:has(> i))::before
 			&::after
 				content: ""
 				position: absolute
-				left: 0
-				right: 0
+				left: 4px
+				right: 4px
 				bottom: 0
 				height: 2px
 				background: var(--accent-text)
@@ -571,14 +592,14 @@ button.switch:not(:has(> i))::before
 	display: grid
 	grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto
 	align-items: center
-	column-gap: 12px
+	column-gap: 14px
 	padding-inline: 12px
 	background: var(--bg)
 	border-bottom: 1px solid var(--border)
 
 	> .app-nav
 		padding: 0
-		gap: 12px
+		gap: 14px
 		border: 0
 
 		a, button
@@ -588,6 +609,8 @@ button.switch:not(:has(> i))::before
 		font-size: 13px
 		color: var(--text-muted)
 		min-width: 0
+		padding-left: 14px
+		border-left: 1px solid var(--border)
 		overflow: hidden
 		text-overflow: ellipsis
 		white-space: nowrap
@@ -606,12 +629,21 @@ button.switch:not(:has(> i))::before
 			height: 44px
 			gap: 6px
 			padding-inline: 8px
+			border-radius: var(--radius-md)
 			font-size: 13px
 
 			&[aria-pressed="true"], &[aria-expanded="true"]
 				color: var(--accent-text)
 				background: var(--accent-bg-soft)
-				box-shadow: inset 0 -2px currentColor
+
+				&::after
+					content: ""
+					position: absolute
+					left: 8px
+					right: 8px
+					bottom: 0
+					height: 2px
+					background: var(--accent-text)
 
 // Icon-only presentation retains the button name for screen readers.
 @mixin app-tool-label-hidden
@@ -627,12 +659,13 @@ button.switch:not(:has(> i))::before
 		grid-column: 1 / -1
 		grid-row: 2
 		padding: 6px 0
+		border-left: 0
 		border-top: 1px solid var(--border-soft)
 
 	.app-toolbar > .app-tools .tool-label:not(.keep-label)
 		@include app-tool-label-hidden
 
-@container app-tools (max-width: 22rem)
+@container app-tools (max-width: 20rem)
 	.app-toolbar > .app-tools .tool-label.keep-label
 		@include app-tool-label-hidden
 
@@ -707,12 +740,14 @@ button.switch:not(:has(> i))::before
 	align-items: center
 	gap: 7px
 	min-height: 38px
-	padding: 0 2px
+	padding: 0 6px
+	margin-inline: -4px
 	border: 0
+	border-radius: var(--radius-sm)
 	background: none
 	color: var(--text-caption)
-	font: var(--weight-medium) 11px var(--font-mono)
-	letter-spacing: 0.35px
+	font: var(--weight-medium) var(--fs-mono) var(--font-mono)
+	letter-spacing: var(--tracking-mono)
 	text-transform: uppercase
 	white-space: nowrap
 	cursor: pointer
@@ -726,7 +761,7 @@ button.switch:not(:has(> i))::before
 		width: 6px
 		height: 6px
 		border-radius: 50%
-		background: var(--border-strong)
+		background: var(--border-control)
 
 	&:hover
 		color: var(--text-muted)
@@ -747,8 +782,8 @@ button.switch:not(:has(> i))::before
 		&::after
 			content: ""
 			position: absolute
-			left: 0
-			right: 0
+			left: 4px
+			right: 4px
 			bottom: 0
 			height: 2px
 			background: var(--accent-text)
@@ -785,6 +820,7 @@ a.app-list-row
 	min-width: 0
 
 .app-row-title
+	display: block
 	font-size: 13.5px
 	font-weight: var(--weight-medium)
 	color: var(--text)
@@ -793,6 +829,7 @@ a.app-list-row
 	white-space: nowrap
 
 .app-row-sub
+	display: block
 	font-size: 12px
 	color: var(--text-muted)
 	overflow: hidden
@@ -865,10 +902,10 @@ a.app-list-row
 	border-radius: 50%
 	flex-shrink: 0
 	vertical-align: middle
-	background: var(--text-faint)
+	background: var(--border-control)
 
 .sdot-accent
-	background: var(--accent)
+	background: var(--accent-text)
 
 .sdot-warn
 	background: var(--warn)
@@ -884,15 +921,20 @@ a.app-list-row
 
 .sdot-offline
 	background: transparent
-	border: 1.5px solid var(--text-faint)
+	border: 1.5px solid var(--border-control)
 
 .sdot-working
 	width: 9px
 	height: 9px
 	background: transparent
-	border: 1.5px solid var(--border-strong)
-	border-top-color: var(--accent)
+	border: 1.5px solid var(--border-control)
+	border-top-color: var(--accent-text)
 	animation: sdot-spin 0.85s linear infinite
+
+@media (prefers-reduced-motion: reduce)
+	.sdot-working
+		border-color: var(--accent-text)
+		opacity: 0.8
 
 @keyframes sdot-spin
 	to
@@ -1079,7 +1121,7 @@ a.app-list-row
 		width: 36px
 		height: 4px
 		border-radius: 999px
-		background: var(--border-strong)
+		background: var(--border-control)
 
 .app-sheet-header
 	display: flex
@@ -1111,8 +1153,10 @@ a.app-list-row
 	button
 		position: relative
 		min-height: 38px
-		padding: 0 2px
+		padding: 0 6px
+		margin-inline: -4px
 		border: 0
+		border-radius: var(--radius-sm)
 		background: none
 		color: var(--text-muted)
 		font-size: 13px
@@ -1129,8 +1173,8 @@ a.app-list-row
 			&::after
 				content: ""
 				position: absolute
-				left: 0
-				right: 0
+				left: 4px
+				right: 4px
 				bottom: 0
 				height: 2px
 				background: var(--accent-text)
@@ -1189,8 +1233,9 @@ a.app-list-row
 	width: max-content
 	overflow-wrap: anywhere
 	position: fixed
-	left: 50%
-	bottom: calc(24px + env(safe-area-inset-bottom, 0px))
+	inset: auto auto calc(24px + env(safe-area-inset-bottom, 0px)) 50%
+	margin: 0
+	border: 0
 	z-index: 100
 	transform: translate(-50%, 12px)
 	padding: 10px 16px
@@ -1262,6 +1307,7 @@ a.app-list-row
 @media (max-width: $bp-app-tablet) and (orientation: portrait)
 	.app-split.is-media
 		grid-template-columns: 1fr
+		grid-template-rows: auto minmax(0, 1fr)
 
 		> .app-panel + .app-panel
 			border-left: 0
@@ -1292,11 +1338,11 @@ a.app-list-row
 	flex: 1
 	height: 3px
 	border-radius: 999px
-	background: var(--border-strong)
+	background: var(--border-control)
 	overflow: hidden
 
 	&.is-done
-		background: var(--accent)
+		background: var(--accent-text)
 
 	&.is-active
 		height: 5px
@@ -1491,8 +1537,10 @@ a.app-list-row
 
 		label
 			margin-top: 8px
-			color: var(--text-body)
-			font-size: 13px
+			font: var(--weight-medium) var(--fs-mono) var(--font-mono)
+			letter-spacing: var(--tracking-mono-wide)
+			text-transform: uppercase
+			color: var(--text-caption)
 
 		textarea
 			resize: vertical
@@ -1553,6 +1601,7 @@ a.app-list-row
 
 	.review-inspector
 		border-left: 0
+		border-top: 1px solid var(--border)
 
 @media (max-width: 550px) and (max-height: 600px)
 	.review-media .review-stage
@@ -1585,18 +1634,69 @@ a.app-list-row
 	span
 		display: block
 		width: 100%
-		text-overflow: ellipsis
-		white-space: nowrap
-		overflow: hidden
 		color: var(--text-body)
 		font-size: 13px
+		line-height: 1.45
+		overflow-wrap: anywhere
 
 // Optional floating 2-4 tab bottom pill (strictly for multi-destination phone hubs; never stack with .app-dock).
+// Add .is-adaptive when the same <nav> should appear as an underlined top rail at >=740px (surviving rotation).
 .app-bottom-pill
 	display: none
 
+.app-bottom-pill.is-adaptive
+	display: flex
+	align-items: center
+	gap: 20px
+	padding: 0 var(--gutter)
+	border-bottom: 1px solid var(--border)
+	background: var(--bg)
+	overflow-x: auto
+	scrollbar-width: none
+	overscroll-behavior-x: contain
+
+	&::-webkit-scrollbar
+		display: none
+
+	a, button
+		position: relative
+		display: inline-flex
+		align-items: center
+		gap: 6px
+		min-height: 40px
+		padding: 0 6px
+		margin-inline: -4px
+		border: 0
+		border-radius: var(--radius-sm)
+		background: none
+		color: var(--text-muted)
+		font-size: 13px
+		font-weight: var(--weight-medium)
+		letter-spacing: var(--tracking-ui)
+		white-space: nowrap
+		cursor: pointer
+		transition: color var(--t-fast)
+
+		&:focus-visible
+			outline-offset: -2px
+
+		&:hover
+			color: var(--text)
+
+		&[aria-current="page"], &[aria-selected="true"], &.is-active
+			color: var(--text)
+
+			&::after
+				content: ""
+				position: absolute
+				left: 4px
+				right: 4px
+				bottom: 0
+				height: 2px
+				background: var(--accent-text)
+
 @media (max-width: $bp-app-phone)
-	.app-bottom-pill
+	.app-bottom-pill, .app-bottom-pill.is-adaptive
 		position: fixed
 		left: 50%
 		bottom: calc(14px + env(safe-area-inset-bottom, 0px))
@@ -1610,7 +1710,7 @@ a.app-list-row
 		scrollbar-width: none
 		overscroll-behavior-x: contain
 		padding: 4px
-		border: 1px solid var(--border-strong)
+		border: 1px solid var(--border-control)
 		border-radius: 999px
 		background: var(--bg-overlay)
 		backdrop-filter: blur(12px)
@@ -1625,6 +1725,7 @@ a.app-list-row
 			justify-content: center
 			gap: 6px
 			min-height: 38px
+			margin-inline: 0
 			padding: 0 14px
 			border: 0
 			border-radius: 999px
@@ -1639,12 +1740,16 @@ a.app-list-row
 				background: var(--accent-bg-medium)
 				color: var(--accent-text)
 
+				&::after
+					display: none
+
 @media (max-width: $bp-app-phone)
 	.app-main
 		flex-direction: column
 
 	.app-split, .app-split.is-media
 		grid-template-columns: 1fr
+		grid-template-rows: auto minmax(0, 1fr)
 
 		> .app-panel + .app-panel
 			border-left: 0
@@ -1656,8 +1761,19 @@ a.app-list-row
 
 // The pointer can be coarse on a tablet or a landscape phone.
 @media (max-width: $bp-app-phone), (pointer: coarse)
-	.button, .icon-button, .switch, .segmented button, .input, .select, .search, .app-header-back, .app-nav a, .app-nav button, .app-subbar a, .app-subbar button, .app-step, .calm-drawer summary, .app-sheet-tabs button, .review-chips button, .app-bottom-pill a, .app-bottom-pill button
-		min-height: 44px
+	html:root
+		--control-h: 44px
+
+	.button, .icon-button, .switch, .input, .select, .search, .segmented, .app-header-back, .app-nav a, .app-nav button, .app-subbar a, .app-subbar button, .app-step, .calm-drawer summary, .app-sheet-tabs button, .review-chips button, .app-bottom-pill a, .app-bottom-pill button
+		min-height: var(--control-h)
+
+	.segmented
+		padding: 0
+		gap: 0
+
+		button
+			min-height: calc(var(--control-h) - 2px)
+			border-radius: calc(var(--radius-lg) - 1px)
 
 	.icon-button, .switch
 		min-width: 44px
@@ -1725,7 +1841,7 @@ a.app-list-row
 		line-height: 1.7
 		color: var(--text-muted)
 
-	&:hover h2
+	&:hover h2, &:hover h3
 		color: var(--accent-text)
 
 	&:hover .hub-preview img
