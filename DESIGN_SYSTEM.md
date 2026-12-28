@@ -13,12 +13,21 @@ The aesthetic is **quiet, editorial, and engineered**: warm off-black on near-wh
 **Brand**
 | Token | Light | Notes |
 |---|---|---|
-| `--accent` | `rgb(30, 200, 150)` | Mint/jade. The only saturated color in the system. Used for hover states, active links, CTA backgrounds. |
-| `--accent-hover` | `rgb(50, 220, 170)` | Lighter accent for dark-mode link hover. |
-| `--accent-deep` | `rgb(20, 170, 125)` | Darker accent for light-mode link hover (about credits). |
+| `--accent` | `rgb(30, 200, 150)` | Mint/jade. The sole brand and CTA hue. Used for primary button fills, active underlines, hover highlights. |
+| `--accent-hover` | `rgb(50, 220, 170)` | Lighter accent for dark-mode link hover and `.button-primary:hover`. |
+| `--accent-deep` | `rgb(20, 170, 125)` | Darker accent for site links (about credits). |
+| `--accent-text` | `#0a7355` (light) / `#5fe0b8` (dark) | Accessible mint ink for links, active labels, and two-word `.app-title span` (`5.84:1` AA light / `5.39:1` on tinted bg / `11.27:1` dark). |
+| `--on-accent` | `rgba(4, 20, 15, 0.92)` | Dark ink on solid `--accent` CTA fills (`7.77:1` AAA on `--accent`, `9.35:1` on `--accent-hover`; replaces low-contrast white-on-mint). |
 | `--accent-bg-soft` | `rgba(30, 200, 150, 0.06)` | Hairline tint for CTA cards, active menu items. |
-| `--accent-bg-medium` | `rgba(30, 200, 150, 0.10)` | Hover state of CTA card. |
+| `--accent-bg-medium` | `rgba(30, 200, 150, 0.10)` | Hover state of CTA card, active `.app-bottom-pill` tab. |
 | `--accent-border` | `rgba(30, 200, 150, 0.20)` | CTA outline. |
+
+**Semantic status triad (strictly non-CTA)**
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--warn` / `--warn-bg` / `--warn-border` | `#8f5c08` · `rgba(200,150,44,.10/.30)` | `#eab349` · `rgba(234,179,73,.12/.32)` | Attention, pending approval, capacity warning (`5.67:1` AA on white / `5.20:1` on `--warn-bg`; never CTA buttons). |
+| `--danger` / `--danger-bg` / `--danger-border` | `#ac4138` · `rgba(180,72,62,.09/.28)` | `#e2786e` · `rgba(226,120,110,.12/.32)` | Error, blocked, destructive confirmation cue. |
+| `--info` / `--info-bg` / `--info-border` | `#28699f` · `rgba(45,111,168,.09/.26)` | `#6aa9e0` · `rgba(106,169,224,.12/.30)` | Neutral informational status cue. |
 
 **Surfaces (Light)**
 | Token | Value | Notes |
@@ -286,7 +295,7 @@ Apply this pattern to any spring/stagger animation you add.
 - Right links: `13px / 500 / -0.2px`, color `0.45` ink, active/hover `0.9`. Gap `24px`.
 - Behavior: tucks via `.tucked { top: -60px }`.
 
-**Dark toggle** — a half-filled circle icon (`15px`, `1.5px` border, right half filled with `currentColor` by a hard-stop `linear-gradient`) in a `34×34px` hit area, `--text-muted`, `--text` with `--hover-bg` on hover. Labelled "Switch light or dark"; the checkbox underneath is unchanged.
+**Dark toggle** — a half-filled circle icon (`15px`, single SVG mask in `currentColor` so there is no hairline seam on Retina phone screens) in a `34×34px` hit area (`44×44px` on phones), `--text-muted`, `--text` with `--hover-bg` on hover. Labelled "Dark mode"; works with both `<label class="switch"><input>` and `<button class="switch">`.
 
 **Mobile menu** — popover positioned `top: 56px; right: 52px; width: 200px`. Spring open with stagger (`30ms` per item). Each row: lucide icon + label, 13px/500 text, accent active state with `rgba(30,200,150,0.06)` bg.
 
@@ -493,7 +502,7 @@ These aren't CSS but they are part of the design system and are visible on every
 
 ## 5. Reusable token export (CSS custom properties)
 
-**These are live.** `_sass/_tokens.sass` defines every token below, plus the additions listed in §9, in both `/css/styles.css` and `/css/apps.css`. Apps hosted on the site load `/css/apps.css` instead of copying this block (see `APPS.md`). For projects outside the site, drop this in to recreate the system without Sass:
+**These are live.** `_sass/_tokens.scss` defines every token below, plus the additions listed in §9, in both `/css/styles.css` and `/css/apps.css`. Apps hosted on the site load `/css/apps.css` instead of copying this block (see `APPS.md`). For projects outside the site, drop this in to recreate the system without Sass:
 
 ```css
 :root {
@@ -501,24 +510,42 @@ These aren't CSS but they are part of the design system and are visible on every
   --accent: rgb(30, 200, 150);
   --accent-hover: rgb(50, 220, 170);
   --accent-deep: rgb(20, 170, 125);
+  --accent-text: #0a7355;
+  --on-accent: rgba(4, 20, 15, 0.92);
   --accent-bg-soft: rgba(30, 200, 150, 0.06);
   --accent-bg-medium: rgba(30, 200, 150, 0.10);
   --accent-border: rgba(30, 200, 150, 0.20);
+
+  /* Semantic status triad (non-CTA only) */
+  --warn: #8f5c08;
+  --warn-bg: rgba(200, 150, 44, 0.10);
+  --warn-border: rgba(200, 150, 44, 0.30);
+  --danger: #ac4138;
+  --danger-bg: rgba(180, 72, 62, 0.09);
+  --danger-border: rgba(180, 72, 62, 0.28);
+  --info: #28699f;
+  --info-bg: rgba(45, 111, 168, 0.09);
+  --info-border: rgba(45, 111, 168, 0.26);
 
   /* Surfaces — light */
   --bg: #ffffff;
   --bg-medium: rgb(244, 246, 247);
   --bg-card: #ffffff;
   --bg-overlay: rgba(255, 255, 255, 0.96);
+  --scrim: rgba(0, 5, 10, 0.44);
+  --media-backdrop: rgba(8, 8, 8, 0.97);
+  --media-ink: rgba(255, 255, 255, 0.90);
 
   /* Ink — light (use as rgba(var(--ink) / α) via color-mix or hardcode) */
   --ink: 0 5 10;
 
   /* Border alphas */
+  --border-control: rgba(0, 5, 10, 0.44);
   --border-strong: rgba(0, 5, 10, 0.10);
   --border: rgba(0, 5, 10, 0.08);
   --border-soft: rgba(0, 5, 10, 0.06);
   --border-faint: rgba(0, 5, 10, 0.04);
+  --control-h: 34px;
 
   /* Type */
   --font-sans: 'DM Sans', system-ui, sans-serif;
@@ -545,6 +572,7 @@ These aren't CSS but they are part of the design system and are visible on every
   --gutter: 52px;
   --gutter-tablet: 2rem;
   --gutter-mobile: 1.5rem;
+  --gutter-app-phone: 16px;
 
   /* Radius */
   --radius-xs: 3px;
@@ -579,17 +607,31 @@ These aren't CSS but they are part of the design system and are visible on every
 }
 
 html.dark {
+  --accent-text: #5fe0b8;
+  --warn: #eab349;
+  --warn-bg: rgba(234, 179, 73, 0.12);
+  --warn-border: rgba(234, 179, 73, 0.32);
+  --danger: #e2786e;
+  --danger-bg: rgba(226, 120, 110, 0.12);
+  --danger-border: rgba(226, 120, 110, 0.32);
+  --info: #6aa9e0;
+  --info-bg: rgba(106, 169, 224, 0.12);
+  --info-border: rgba(106, 169, 224, 0.30);
   --bg: #141413;
   --bg-medium: #1a1a18;
   --bg-card: #1e1e1c;
   --bg-overlay: rgba(20, 20, 19, 0.96);
+  --scrim: rgba(0, 0, 0, 0.62);
   --ink: 255 255 255;
+  --border-control: rgba(255, 255, 255, 0.38);
   --border-strong: rgba(255, 255, 255, 0.10);
   --border: rgba(255, 255, 255, 0.08);
   --border-soft: rgba(255, 255, 255, 0.06);
   --border-faint: rgba(255, 255, 255, 0.04);
   --shadow-card-hover: 0 2px 16px rgba(0, 0, 0, 0.20);
+  --shadow-app-hover: 0 1px 8px rgba(0, 0, 0, 0.20);
   --shadow-modal: 0 12px 48px rgba(0, 0, 0, 0.40);
+  --shadow-popover: 0 8px 32px rgba(0, 0, 0, 0.30), 0 2px 8px rgba(0, 0, 0, 0.20);
 }
 ```
 
@@ -686,11 +728,15 @@ html.dark {
 
 ## 7. Anti-patterns (don't break the system)
 
-- ❌ No additional accent colors. The mint is the only saturated hue. Status colors live in tables only (`installed/no-install/removed` etc.).
+- ❌ No additional brand/CTA accent colors. Mint is the sole brand & CTA hue; the restrained semantic triad (`--warn`, `--danger`, `--info`) is strictly for non-CTA status indicators.
+- ❌ No white text on solid mint `--accent` fills — always use `--on-accent` (`rgba(4, 20, 15, 0.92)`), and use `--accent-text` for mint copy/links.
+- ❌ No double-nested card borders or badge rash — place lists inside one flat `.app-group` separated by `1px` `.app-list-row` hairlines with boxless `.sdot` + mono meta instead of stacking bordered cards inside cards.
+- ❌ No boxed `.segmented` bricks for primary navigation or multi-step flows — use borderless underlined `.app-nav` / `.app-subbar` / `.app-steps`, reserving `.segmented` strictly for compact 2–3-item inline view/unit toggles.
+- ❌ No double-stacked phone headers — swap Brand → `< Back + Title` inside one `52px` `.app-header`.
 - ❌ No drop shadows on body text or icons.
-- ❌ No gradients except subtle photo-overlay darkening (`linear-gradient(180deg, transparent, rgba(0,0,0,0.5))`) and the dark toggle's hard-stop half fill.
+- ❌ No gradients except subtle photo-overlay darkening (`linear-gradient(180deg, transparent, rgba(0,0,0,0.5))`).
 - ❌ No pure black `#000` or white `#fff` for text — use the alpha ladder.
-- ❌ No rounded-pill buttons except the nav `.cta`. Cards are `6–14px` radius, not pills.
+- ❌ No rounded-pill **buttons** (except the site nav `.cta` and optional multi-destination phone `.app-bottom-pill`). Cards and buttons use `6–14px` radius. Non-CTA informational `.status-pill` capsules (`border-radius: 999px`) are allowed strictly as Tier-2 status cues and must never use solid mint CTA fill.
 - ❌ No mono font for body copy, headings, or descriptions. Mono is reserved for labels, dates, tags, code.
 - ❌ No center-aligned body paragraphs except in hero/about contexts.
 - ❌ No emoji as iconography. Lucide only (FA only for brand glyphs).
@@ -704,10 +750,10 @@ html.dark {
 If you can answer "yes" to all of these, you're rendering in the bdharva visual language:
 
 - [ ] DM Sans 400/500/600, JetBrains Mono 500 only.
-- [ ] Mint accent `rgb(30, 200, 150)` is the *only* saturated color.
+- [ ] Mint accent `rgb(30, 200, 150)` is the sole brand/CTA color (`--on-accent` dark ink on solid mint); `--warn`/`--danger`/`--info` used strictly for non-CTA status.
 - [ ] All text uses `rgba(0, 5, 10, α)` (light) or `rgba(255, 255, 255, α)` (dark), never pure.
-- [ ] 52px page-edge gutter on desktop.
-- [ ] 6–14px corner radius (no pills, no sharp corners).
+- [ ] 52px page-edge gutter on desktop (`32px` tablet, `16px` phone in apps).
+- [ ] 6–14px corner radius on cards & buttons (`18px` top radius on phone `.app-sheet`; `999px` only on non-CTA `.status-pill` and optional `.app-bottom-pill`).
 - [ ] Mono micro-labels (9–11px, +0.3–0.5px tracking, often UPPERCASE) flank rich content.
 - [ ] Lucide icons at stroke-width 1.5.
 - [ ] Hover transforms use `cubic-bezier(0.22, 1, 0.36, 1)` and are subtle (`scale(1.03–1.04)`, `translateY(-2px)`, `translateX(8px)`).
@@ -718,42 +764,126 @@ If you can answer "yes" to all of these, you're rendering in the bdharva visual 
 
 ## 9. Apps layer
 
-Interactives and hubs hosted on the site (see `APPS.md`) share one more level of styles on top of the tokens: `_sass/_apps-layer.sass`, compiled into `/css/apps.css`. Every element is shown in both themes at `/apps-kit/` (unlinked, `noindex`).
+Interactives, personal tools, studios, and hubs (see `APPS.md`) share one more level of styles on top of the tokens: `_sass/_apps-layer.sass`, compiled into `/css/apps.css`. Every element and responsive composition is inspectable live in both themes at `/apps-kit/` (unlinked, `noindex`).
 
-**Stack:** tokens (§5) → app layer → each app's own `app.css`. Apps never load `/css/styles.css`, because its page-level rules (body flex, heading sizes, justified paragraphs) would fight app layouts. The app layer has its own minimal base instead.
+**Stack:** tokens (§5) → app layer → each app's own `app.css`. Apps never load `/css/styles.css`, because its page-level rules (body flex, heading sizes, justified paragraphs) would fight app layouts. The app layer has its own minimal base and touch ergonomics instead.
 
-**Token additions beyond §5** (in `_tokens.sass`):
+#### Choose the smallest pattern that fits
+
+Use the [Apps Kit](/apps-kit/) as a working reference. Start with the action the person came to take. Keep the project identity in the header, the current object beside its tools and the most important decision within reach.
+
+| Need | Shared pattern | Keep in the app |
+|---|---|---|
+| Move between destinations | Links in `.app-nav`, with `aria-current="page"` or `"location"` | Routing, history and deep links |
+| Switch between mounted panels | `[data-app-tabs]` on `.app-nav` or `.app-sheet-tabs` | Loading remote content and preserving edits |
+| Change how the same data looks | Two or three pressed buttons in `.segmented`, or one toggle in `.app-tools` | View state and filters |
+| Show progress through a sequence | `.app-steps` with one `aria-current="step"` | Completion rules and prerequisites |
+| Adjust a continuous value | `.app-range` with a named native input and readout | Precision, units, preview cost and history |
+| Explain a missing result | `.app-empty` in the affected pane | Reason and useful recovery action |
+
+House and Tulpa both pair the current object with tools. Ivy Studio and Short Stack both pair a slider with a physical measurement. Genealogy, Tulpa and Switchboard need to explain an empty pane. Share the structure across those uses. A book spread, game board, 3D gizmo or product palette stays specific to its project. Respect independent identities such as Powers & Proxies.
+
+**Typography and spacing.** DM Sans carries the task. Use 18–20 px semibold for section headings, 14–16 px regular for instructions and 13–14 px medium for controls. Use JetBrains Mono at `--fs-mono` for short labels, dates and measured values. Keep a label close to its field, about 4–6 px. Leave 8–12 px between related controls and 20–32 px before a new group. A change in spacing or weight usually gives enough separation. Add a single hairline for a list of peers.
+
+**Tools in a narrow pane.** Place `.app-nav`, `.app-context` and `.app-tools` inside `.app-toolbar`, in that order. At 36rem of available content width or less the context moves to a separate line. A `.tool-label` inside an icon button remains available to assistive technology. Add `.keep-label` to the most important one to keep it visible down to 20rem (staying legible on a 390 px phone and collapsing at 320 px). Use this only for recognizable icons. Give unfamiliar commands a visible name in a sheet. Keep the action count small enough to fit at 320 px. Leave one full word visible for each primary view.
+
+**Icon construction.** Use the house Lucide-style paths on a 24-unit square, with 1.5-unit strokes, rounded caps and joins. Render the glyph at 18 px inside a 34 px desktop or 44 px touch control. Mark decorative SVGs `aria-hidden="true"` and name the button. Use the darker mint ink for keyboard focus on light surfaces. Pair selection with an underline, shape change or explicit text.
+
+**Interaction and recovery.** A tab list uses `role="tablist"` and a name. Give every button `role="tab"`, a unique ID, `aria-controls` and `aria-selected`. Each `tabpanel` points back with `aria-labelledby`. Initially hide inactive panels and give inactive tabs `tabindex="-1"`. The optional script handles click, Left, Right, Home and End. Automatic activation is for instant local content. Keep native keyboard behavior inside fields.
+
+Use `aria-describedby` to connect a field to a persistent `.field-hint`. On an invalid entry, keep the value, set `aria-invalid="true"`, explain the correction and focus the field. Reserve toasts for nonessential confirmation. State what changed beside a reachable Undo action. If there is nothing to display, explain why and give one useful way forward. A failed load needs a retry. A filter with no matches needs a way to clear it.
+
+**App breakpoints** (marketing `styles.css` keeps its own `690px / 960px` editorial ladder untouched):
+
+| Tier | Range | `--gutter` | Layout behavior |
+|---|---|---|---|
+| **Phone** | `≤739px` (`$bp-app-phone`) | `16px` (`--gutter-app-phone`) | Single-column stack (`.app-split` & `.app-split.is-media`); single 52px `.app-header` (brand swaps to `.app-header-back` on deep routes); `.app-sheet` docks at bottom (`max-height: 84dvh`, `18px` top radius, drag strip); 44px touch targets on primary header/form/dock controls. |
+| **Tablet** | `740–1024px` (`$bp-app-tablet`) | `32px` (`--gutter-tablet`) | `.app-split` stays two-pane (master-detail, text/list/square pairs). `.app-split.is-media` (16:9 video / widescreen stage + rail) stacks top-to-bottom in **portrait** so widescreen frames never shrink into a tall narrow column, splitting side-by-side in **landscape**. |
+| **Desktop** | `≥1025px` | `52px` | Full multi-pane desktop workspace; `.app-sheet` renders as a centered dialog. |
+
+**Touch ergonomics**
+
+- Phone layouts and coarse pointers get controls at least 44 px tall, including tablet toolbars. Allow for safe areas. Keep the subject visible when the keyboard opens.
+- `@media (pointer: coarse)`: `input, select, textarea, .input, .select, .search input` enforce `font-size: max(16px, 1em)` so iOS Safari never auto-zooms on focus (pinch-zoom remains enabled; desktop density stays 13–14px).
+- `overscroll-behavior: contain` on `.app-modal`, `.app-sheet`, `.app-sheet-body`, and `.app-panel`; `overscroll-behavior-x: contain` on horizontal rails (`.app-nav`, `.app-subbar`, `.app-steps`, `.app-sheet-tabs`, `.review-chips`, `.app-bottom-pill`).
+- `@media (hover: none)`: `.hover-reveal` row actions stay at full opacity so touch devices never hide actions.
+
+**App colors and type**
+
+The `app-readable-ink` mixin in `_tokens.scss` adjusts body, muted, and caption ink only in the app layer. The editorial scale in §5 stays independent. Check composited text (≥4.5:1) and non-text control/indicator boundaries (`--border-control`, status dots, focus rings, active rules ≥3.0:1) on the page, inset pane and card in each theme with `node _checks/contrast.cjs _site` after building. Test a new surface before reusing a token on it.
+
+
 | Token | Light → dark | Use |
 |---|---|---|
+| `--accent-text` | `#0a7355` → `#5fe0b8` | Accessible mint ink for links, active labels, `.app-title span` (`5.84:1` AA light / `11.27:1` dark) |
+| `--on-accent` | `rgba(4, 20, 15, 0.92)` | High-contrast dark ink on solid `--accent` buttons (`7.77:1` AAA; `9.35:1` on `--accent-hover`) |
+| `--warn` / `--warn-bg` / `--warn-border` | `#8f5c08` → `#eab349` | Restrained amber non-CTA status cue (`5.67:1` AA light / `5.20:1` on `--warn-bg`) |
+| `--danger` / `--danger-bg` / `--danger-border` | `#ac4138` → `#e2786e` | Blocked or failed action on its own tint |
+| `--info` / `--info-bg` / `--info-border` | `#28699f` → `#6aa9e0` | Informational message on its own tint |
+| `--scrim` | `rgba(0, 5, 10, 0.44)` → `rgba(0, 0, 0, 0.62)` | Backdrop scrim for `.app-modal` and `.app-sheet` |
+| `--media-backdrop` / `--media-ink` | `rgba(8, 8, 8, 0.97)` / `rgba(255,255,255,0.90)` | Theme-invariant dark viewport for video/photo/gallery stages |
 | `--text` | ink 0.90 → 0.85 | Primary copy, titles |
 | `--text-strong` | 0.85 → 0.85 | Selected states, emphasis |
-| `--text-body` | 0.70 → 0.60 | Long-form paragraphs (modal body) |
-| `--text-muted` | 0.55 → 0.45 | Secondary copy |
-| `--text-caption` | 0.40 → 0.35 | Descriptions, field labels, eyebrows |
-| `--text-faint` | 0.30 → 0.25 | Mono meta, dates, "by bdharva" |
+| `--text-body` | 0.70 → 0.70 | Long-form paragraphs (modal/sheet body) |
+| `--text-muted` | 0.63 → 0.58 | Secondary copy |
+| `--text-caption` | 0.60 → 0.53 | Descriptions, field labels, eyebrows |
+| `--text-faint` | 0.30 → 0.25 | Decoration only. Use `--text-caption` for metadata. |
 | `--hover-bg` | ink 0.03 → white 0.04 | Hover fill |
 | `--fill` | ink 0.05 → white 0.05 | Tag and chip fill |
-| `--t-modal` | `0.25s ease` | Modal and menu fades |
-| `--gutter` | 52px → 2rem (≤960px) → 1.5rem (≤690px) | Responsive page edge |
+| `--t-modal` | `0.25s ease` | Modal, sheet, and menu transitions |
+| `--gutter` | `52px` → `32px` (≤1024px) → `16px` (≤739px in apps) | Universal aligned edge gutter |
+
+**Canonical `.switch` theme toggle contract:**
+- **Visual:** 15px SVG-mask half-filled circle in a borderless 34×34px hit area (44×44px on phones and coarse pointers), zero box or border at rest, subtle `--hover-bg` on hover. Never use sun/moon icons or legacy 36×18 sliding pills for 2-state dark/light toggles.
+- **State:** `html.dark` root class + `localStorage['darkMode']` (`'true'` / `'false'`), with the inline `<head>` snippet preventing flash.
+- **Two supported markup shapes** (identical visual, both wired via event delegation in `js/apps.js`):
+  - HTML/Jekyll: `<label class="switch"><span>Dark mode</span><input type="checkbox" role="switch" data-theme-toggle><i></i></label>`
+  - React/JS: `<button type="button" class="switch" data-theme-toggle aria-label="Dark mode" aria-pressed="false"></button>` (call `window.appSyncThemeToggles()` on late mount if needed)
+- **Explicit exception:** Genuinely 3+ state display modes (e.g. Powers & Proxies `Dark / Light / TV`) are exempt from 2-state `.switch`.
 
 **Elements**
+
 | Element | Classes | Origin |
 |---|---|---|
-| App header | `.app-header`, `.app-logo`, `.app-title` (accent `<span>` second word), `.app-by`, `.app-header-actions` | Bracket Buddy |
+| Pane toolbar | `.app-toolbar`, `.app-context`, `.app-tools`, `.tool-label` | House, Tulpa |
+| Range and output | `.app-range`, `input[type=range]`, `output` | Ivy Studio, Short Stack |
+| Empty pane | `.app-empty` | Genealogy, Tulpa, Switchboard |
+| App header | `.app-header`, `.app-logo`, `.app-title` (accent `<span>` second word), `.app-by`, `.app-header-actions`, `.app-header-back` (52px phone deep-route swap) | Bracket Buddy, Song Studio, Panels |
+| Calm nav & steps | `.app-nav`, `.app-subbar` (borderless 2px-underlined horizontal scroll), `.app-steps` + `.app-step` (dot-prefixed mono rail) | Switchboard, Song Studio, PlaybookOS |
+| Flat surfaces | `.app-group`, `.app-list-row` (`.app-row-body`, `.app-row-title`, `.app-row-sub`, `.app-row-meta`, `.app-row-actions`, `.hover-reveal`), `.calm-drawer` | Switchboard, Song Studio |
+| 3-tier status grammar | Tier 1: `.sdot` (`-accent`/`-warn`/`-danger`/`-info`/`-muted`/`-offline`/`-working`) & `.badge`; Tier 2: non-CTA `.status-pill` (`.is-warn`/`.is-danger`/`.is-info`, `.status-pips`); Tier 3: `.status-line` hairline | Switchboard, PnP, Song Studio |
 | Icon button | `.icon-button` (`aria-pressed` for toggles), `.icon` for SVG glyphs | Bar Crawler, Bracket Buddy |
-| Buttons | `.button`, `.button-primary`, `.button-quiet` | Bar Crawler |
-| Segmented control | `.segmented` with `aria-pressed` buttons | Bar Crawler, yarnball |
-| Switch | `.switch` (same half-filled circle icon as `.dark-toggle`; its text label is visually hidden) | Site dark toggle |
-| Fields | `.field`, `.label`, `.input`, `.select`, `.search` | Bracket Buddy controls, Bar Crawler search |
-| Labels | `.eyebrow`, `.tag`, `.tag-accent`, `.badge` + `.badge-high`/`-medium`/`-low` | Bar Crawler, yarnball |
-| Info modal | `dialog.app-modal`, `.app-modal-header`, `.app-modal-body`, `.app-modal-meta` (data-updated line) | Bracket Buddy, Bar Crawler |
+| Buttons | `.button`, `.button-primary` (`--on-accent` dark ink), `.button-quiet` | Bar Crawler, 2026-12 audit |
+| Segmented control | `.segmented` with `aria-pressed` buttons — strictly for compact 2–3-item inline view/unit toggles (`List \| Grid`, `Mi \| Min`), never primary nav | Bar Crawler, yarnball |
+| Switch | `.switch` — dual-shape `<label>` or `<button>` rendering the canonical 15px SVG-mask half-filled circle | Site dark toggle, Tulpa |
+| Fields | `.field`, `.label`, `.field-hint`, `.input`, `.select`, `.search` (16px floor on `pointer: coarse`) | Bracket Buddy, Bar Crawler |
+| Labels & tags | `.eyebrow`, `.tag`, `.tag-accent`, `.badge` + `.badge-high`/`-medium`/`-low` | Bar Crawler, yarnball |
+| Info modal & bottom sheet | `dialog.app-modal` (info footer modal); `dialog.app-sheet` (centered desktop modal → rounded-top phone bottom sheet with `.app-sheet-handle`, `.app-sheet-header`, `.app-sheet-tabs`, `.app-sheet-body`, `.app-sheet-footer`) | Bracket Buddy, Song Studio, Panels |
 | Popover, toast | `.popover`, `.toast` (+ `window.appToast()`) | Bar Crawler |
-| App shell | `.app-shell`, `.app-main`, `.app-panel`, `.app-section` | Bar Crawler, yarnball |
+| App shell & tablet splits | `.app-shell`, `.app-main`, `.app-panel`, `.app-section`, `.app-split` (2-pane `≥740px`), `.app-split.is-media` (stacks on portrait tablet, splits landscape/desktop) | Bar Crawler, yarnball, Song Studio, UAT |
+| Phone screening & dock | `.review-deck`, `.review-progress` + `.review-progress-seg` (placed *below* header bar), `.review-stage` (`--media-backdrop`), `.review-cue` + `.review-chips`, `.app-dock` (fixed thumb-zone bar); optional `.app-bottom-pill` (strictly for 2–4 peer top-level destinations, never stacked above `.app-dock`) | Song Studio, PnP, Switchboard, UAT |
 | Hub | `.hub`, `.hub-heading`, `.hub-gallery`, `.hub-card`, `.hub-preview` (light/dark image pair), `.hub-card-meta`, `.hub-card-note`, `.hub-footer` | yarnball |
 
-`/js/apps.js` wires the theme switch (`[data-theme-toggle]`, same `darkMode` key as the site), modals (`[data-open-modal]`, `[data-close-modal]`, backdrop click) and toasts.
+#### Reviewing work across screen sizes
+
+Place `.review-media` and `.review-inspector` together inside a `.review-deck > .app-split.is-media`. The media column holds the stage and thumbnail navigation. In the inspector, `.review-cue` scrolls and `.app-dock` stays reachable. At heights up to 540px, landscape screens at least 551px wide can keep both columns even in the phone tier. Let the question wrap. Put the decision ahead of optional notes and keep touch controls at least 44px tall.
+
+- **Navigate independently.** A swipe, arrow or Next changes the current item only. Show position with an outline and `aria-current`, judgment with a mark and an accessible label. A note alone leaves the verdict open. Count explicit or rolled-up judgments consistently through summary and delivery.
+- **Keep your place.** Resizing, rotating or changing theme preserves the selected item and draft. Key edits to the item and its parent project. Keep native text editing and keyboard activation intact. Undo names the last decision and returns to its subject without touching later notes.
+- **Recover safely.** For real reviews, retain unsaved fields until acknowledged. Offer recovery after interruption and wait for every save before sending. Keep the recipient visible. A summary links back to each item and shows its note. The Apps Kit example is temporary and sends nothing.
+
+Try a note, skip, rotation, changed verdict, Undo and summary jump. Repeat on a short landscape phone with the keyboard open. The app owns storage, delivery and the meaning of each verdict.
+
+`/js/apps.js` wires the dual-shape theme switch (`[data-theme-toggle]` on both `<input>` and `<button>`, `'darkMode'` key + `themechange` event), modals/sheets (`[data-open-modal]` / `[data-open-sheet]`, `[data-close-modal]` / `[data-close-sheet]`, backdrop click), toasts (`window.appToast()`), and touch swipe gestures (`window.appBindSwipe(el, { onLeft, onRight })`).
 
 **Promotion log** (newest first). When an element moves between levels, add a row.
+
 | Date | Element | Move |
 |---|---|---|
+| 2026-12 | Responsive pane toolbar, measured range, empty pane, field hint, opt-in tabs | Promoted shared controls and keyboard behavior. App text and focus colors tested on three surfaces per theme. |
+| 2026-12 | `--on-accent`, `--accent-text`, non-CTA semantic triad (`--warn`/`--danger`/`--info`), `--scrim`, `--media-backdrop`, `--gutter-app-phone` | Added to `_tokens.scss`; apps standardize on 16px phone gutter, AAA dark-on-mint CTA contrast, and touch-safe `pointer: coarse` / `hover: none` rules |
+| 2026-12 | `.app-nav`, `.app-subbar`, `.app-steps`, `.app-group`, `.app-list-row`, `.calm-drawer`, 3-tier status (`.sdot`, `.status-pill`, `.status-line`) | Promoted to `_apps-layer.sass` from Switchboard, Song Studio, PlaybookOS & PnP; `.segmented` scoped to inline view/unit toggles; double-nested cards banned |
+| 2026-12 | 3-tier app breakpoint ladder (`739 / 1024px`) & `.app-split` / `.app-split.is-media` | Promoted to `_tokens.scss` + `_apps-layer.sass`; portrait tablets keep text/list splits 2-pane while stacking 16:9 media splits full-width |
+| 2026-12 | `.app-header-back`, adaptive `.app-sheet`, `.review-deck`, `.app-dock`, optional `.app-bottom-pill`, `window.appBindSwipe()` | Promoted to `_apps-layer.sass` + `js/apps.js` from Song Studio, Panels, PnP, Tulpa & UAT |
+| 2026-12 | Dual-shape `.switch` (`<label>` + `<button>`) | Extended `_apps-layer.sass` + `js/apps.js` so React/JS `<button class="switch">` renders the identical 15px SVG-mask half-filled circle |
 | 2026-10 | Everything above | Initial app layer, drawn from Bracket Buddy, NYC CFB Bar Crawler and yarnball |

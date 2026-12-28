@@ -7,24 +7,45 @@
 // marked "added" and listed in section 9.
 
 // Breakpoints are compile-time (media queries can't read custom properties).
+// Site (marketing/editorial) breakpoints:
 $bp-tablet: 960px;
 $bp-menu: 880px;
 $bp-mobile: 690px;
+
+// App-layer 3-tier ladder (Phone <=739px · Tablet 740-1024px · Desktop >=1025px):
+$bp-app-phone: 739px;
+$bp-app-tablet: 1024px;
 
 :root {
 	// Brand
 	--accent: #{$accent};
 	--accent-hover: rgb(50, 220, 170);
 	--accent-deep: rgb(20, 170, 125);
+	--accent-text: #0a7355; // added (2026-12): readable mint text/links on light bg (5.84:1 AA; 5.39:1 on tinted)
+	--on-accent: rgba(4, 20, 15, 0.92); // added (2026-12): dark ink on mint CTA (7.77:1 AAA; 9.35:1 on hover)
 	--accent-bg-soft: rgba(30, 200, 150, 0.06);
 	--accent-bg-medium: rgba(30, 200, 150, 0.10);
 	--accent-border: rgba(30, 200, 150, 0.20);
+
+	// Semantic status triad (added 2026-12: strictly non-CTA status indicators only)
+	--warn: #8f5c08;
+	--warn-bg: rgba(200, 150, 44, 0.10);
+	--warn-border: rgba(200, 150, 44, 0.30);
+	--danger: #ac4138;
+	--danger-bg: rgba(180, 72, 62, 0.09);
+	--danger-border: rgba(180, 72, 62, 0.28);
+	--info: #28699f;
+	--info-bg: rgba(45, 111, 168, 0.09);
+	--info-border: rgba(45, 111, 168, 0.26);
 
 	// Surfaces
 	--bg: #ffffff;
 	--bg-medium: rgb(244, 246, 247);
 	--bg-card: #ffffff;
 	--bg-overlay: rgba(255, 255, 255, 0.96);
+	--scrim: rgba(0, 5, 10, 0.44); // added (2026-12): modal & sheet backdrop
+	--media-backdrop: rgba(8, 8, 8, 0.97); // added (2026-12): theme-invariant media stage
+	--media-ink: rgba(255, 255, 255, 0.90); // added (2026-12): ink over --media-backdrop
 
 	// Ink: rgb(var(--ink) / alpha) for any step of the alpha ladder
 	--ink: 0 5 10;
@@ -46,12 +67,14 @@ $bp-mobile: 690px;
 	--text-faint: rgb(0 5 10 / 0.30);
 
 	// Borders and fills
+	--border-control: rgba(0, 5, 10, 0.44); // added (2026-12): >=3:1 WCAG non-text boundary for inputs, buttons, idle state marks
 	--border-strong: rgba(0, 5, 10, 0.10);
 	--border: rgba(0, 5, 10, 0.08);
 	--border-soft: rgba(0, 5, 10, 0.06);
 	--border-faint: rgba(0, 5, 10, 0.04);
 	--hover-bg: rgba(0, 5, 10, 0.03);
 	--fill: rgba(0, 5, 10, 0.05);
+	--control-h: 34px; // added (2026-12): unified interactive control height (44px on phone/coarse)
 
 	// Type
 	--font-sans: 'DM Sans', system-ui, sans-serif;
@@ -78,6 +101,7 @@ $bp-mobile: 690px;
 	--gutter: 52px;
 	--gutter-tablet: 2rem;
 	--gutter-mobile: 1.5rem;
+	--gutter-app-phone: 16px; // added (2026-12): universal 16px edge gutter in apps on phones
 
 	// Radius
 	--radius-xs: 3px;
@@ -122,10 +146,22 @@ $bp-mobile: 690px;
 	}
 }
 html.dark {
+	--accent-text: #5fe0b8;
+	--warn: #eab349;
+	--warn-bg: rgba(234, 179, 73, 0.12);
+	--warn-border: rgba(234, 179, 73, 0.32);
+	--danger: #e2786e;
+	--danger-bg: rgba(226, 120, 110, 0.12);
+	--danger-border: rgba(226, 120, 110, 0.32);
+	--info: #6aa9e0;
+	--info-bg: rgba(106, 169, 224, 0.12);
+	--info-border: rgba(106, 169, 224, 0.30);
+
 	--bg: #141413;
 	--bg-medium: #1a1a18;
 	--bg-card: #1e1e1c;
 	--bg-overlay: rgba(20, 20, 19, 0.96);
+	--scrim: rgba(0, 0, 0, 0.62);
 
 	--ink: 255 255 255;
 	--ink-90: rgb(255 255 255 / 0.90);
@@ -144,6 +180,7 @@ html.dark {
 	--text-caption: rgb(255 255 255 / 0.35);
 	--text-faint: rgb(255 255 255 / 0.25);
 
+	--border-control: rgba(255, 255, 255, 0.38);
 	--border-strong: rgba(255, 255, 255, 0.10);
 	--border: rgba(255, 255, 255, 0.08);
 	--border-soft: rgba(255, 255, 255, 0.06);
@@ -155,4 +192,18 @@ html.dark {
 	--shadow-app-hover: 0 1px 8px rgba(0, 0, 0, 0.20);
 	--shadow-modal: 0 12px 48px rgba(0, 0, 0, 0.40);
 	--shadow-popover: 0 8px 32px rgba(0, 0, 0, 0.30), 0 2px 8px rgba(0, 0, 0, 0.20);
+}
+
+// App copy must stay readable on an inset surface as well as a white page.
+// Include only in the app sheet. The editorial ink ladder stays independent.
+@mixin app-readable-ink {
+	:root {
+		--text-muted: rgb(0 5 10 / 0.63);
+		--text-caption: rgb(0 5 10 / 0.60);
+	}
+	html.dark {
+		--text-body: rgb(255 255 255 / 0.70);
+		--text-muted: rgb(255 255 255 / 0.58);
+		--text-caption: rgb(255 255 255 / 0.53);
+	}
 }

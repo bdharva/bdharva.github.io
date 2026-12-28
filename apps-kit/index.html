@@ -8,7 +8,7 @@ sitemap: false
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Apps Kit - bdharva</title>
+<title>Apps Kit · bdharva</title>
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <script>(function(){try{var d=localStorage.getItem('darkMode');if(d==='true'||(d===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,31 +17,140 @@ sitemap: false
 <link rel="stylesheet" href="/css/apps.css">
 <style>
   /* kit-only layout; not part of the app layer */
-  .kit { max-width: 960px; margin: 0 auto; padding: 32px var(--gutter) 64px; }
-  .kit h2.kit-h { margin: 40px 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.4px; }
-  .kit .kit-note { color: var(--text-muted); margin-bottom: 16px; max-width: 640px; }
+  .kit { max-width: 1080px; margin: 0 auto; padding: 28px var(--gutter) 80px; }
+  .kit-sec { scroll-margin-top: calc(var(--kit-top, 60px) + 48px); padding-top: 28px; margin-bottom: 22px; }
+  #kit-nav { position: sticky; top: var(--kit-top, 60px); z-index: 30; }
+  .kit-sec:first-of-type { padding-top: 4px; }
+  .kit-panel { margin: 12px 0 20px; }
+  #step-text, #print-state { margin: 12px 0; }
+  #print-state { margin-bottom: 0; color: var(--text-body); }
+  .kit > section > h2 { text-wrap: balance; }
+  .kit [role="tabpanel"]:focus-visible { outline-offset: -2px; }
+  .kit .kit-specimen, .kit .row > *, .snippet-head > * { min-width: 0; }
+  .kit :is(button, a, input, select, summary) { scroll-margin-top: calc(var(--kit-top, 60px) + 56px); }
+  .kit .status-line { flex-wrap: wrap; }
+  .kit .eyebrow, .kit code { overflow-wrap: anywhere; }
+  .kit .kit-note { line-height: 1.55; text-wrap: pretty; }
+  .kit .snippet-head button { flex: none; }
+  .kit .hub { padding-inline: clamp(16px, 3vw, 32px); }
+  .kit .hub-heading { padding: 26px 0; }
+  .kit .hub-heading h3 { font-size: 24px; font-weight: var(--weight-heading); }
+  .kit .hub-gallery { padding: 22px 0; }
+  .kit .hub-card h3 { margin-top: 10px; font-size: 18px; font-weight: var(--weight-medium); transition: color var(--t-base); }
+  .kit .hub-card p { margin: 6px 0; }
+  /* The kit demonstrates the shared layout inside a resizable panel. */
+  .kit-workspace { container-type: inline-size; }
+  .kit-width { display: flex; justify-content: flex-end; margin: -8px 0 6px; }
+  .kit-width button[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-bg-soft); }
+  @container (max-width: 36rem) {
+    .kit-width:not(:has([aria-pressed="true"])) { display: none; }
+  }
+  .kit-album {
+    container-type: inline-size;
+    margin-inline: auto; border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl); background: var(--bg-card); overflow: hidden;
+  }
+  .kit-album.narrow { max-width: 320px; }
+  #photo-size { padding: 12px 16px 2px; border-bottom: 1px solid var(--border); }
+  .kit-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px 16px 8px; }
+  .kit-photos button {
+    display: grid; min-width: 0; text-align: left; cursor: pointer;
+    padding: 0; border: 0; border-radius: var(--radius-md); background: none;
+  }
+  .kit-photos img { width: 100%; height: var(--photo-height, 144px); object-fit: cover; border-radius: var(--radius-md); }
+  .kit-photos button span { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; font-weight: var(--weight-medium); }
+  .kit-photos .icon { color: var(--text-muted); }
+  .kit-photos button:hover span, .kit-photos button[aria-pressed="true"] .icon { color: var(--accent-text); }
+  .kit-photos button[aria-pressed="true"] .icon { fill: currentColor; }
+  .kit-photos.list { grid-template-columns: minmax(0, 1fr); padding-bottom: 16px; }
+  .kit-photos.list button { grid-template-columns: 30% minmax(0, 1fr); gap: 16px; }
+  .kit-photos.list img { height: var(--photo-height, 72px); }
+  .kit-change { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 16px; border-top: 1px solid var(--border); font-size: 13px; }
+  .kit-change button { color: var(--accent-text); }
+  @container (max-width: 540px) {
+    .kit-photos { grid-template-columns: 1fr; gap: 4px; padding: 12px 12px 4px; }
+    .kit-photos.list { gap: 10px; }
+  }
+
+  .kit h2.kit-h { margin: 0 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.4px; }
+  .kit h3.kit-sub { margin: 24px 0 8px; font: 500 var(--fs-mono) var(--font-mono); letter-spacing: var(--tracking-mono-wide); text-transform: uppercase; color: var(--text-caption); }
+  .kit .kit-note { color: var(--text-muted); margin-bottom: 16px; max-width: 62ch; font-size: 14.5px; }
   .kit .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .kit code { font: 12px var(--font-mono); color: var(--text-muted); }
-  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr)); gap: 10px; }
   .swatch { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); }
-  .swatch i { display: block; height: 44px; }
-  .swatch span { display: block; padding: 6px 8px; font: 10.5px var(--font-mono); color: var(--text-muted); }
-  .ink { display: grid; gap: 4px; }
-  .ink span { font-size: 15px; }
-  .demo-shell { height: 220px; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; }
-  .demo-shell .app-main { background: var(--bg); }
-  .demo-shell .app-panel:first-child { flex: 0 0 240px; }
-  .demo-shell .app-panel:last-child { flex: 1; background: var(--bg-medium); }
+  .swatch i { display: block; height: 42px; }
+  .swatch span { display: block; padding: 6px 8px; font: var(--fs-mono) var(--font-mono); color: var(--text-muted); }
+  .ink { display: grid; gap: 4px; margin-top: 14px; }
+  .ink span { font-size: 14.5px; }
+
+  .kit-specimen {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--bg-card);
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .kit-specimen.flush { padding: 0; overflow: hidden; }
+
+  .snippet-wrap { margin-top: 10px; }
+  .snippet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .snippet-code {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-medium);
+    color: var(--text);
+    font: 11.5px/1.55 var(--font-mono);
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .preview-toolbar {
+    display: flex; flex-direction: column; gap: 0;
+    border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  #comp-picker { flex-wrap: wrap; row-gap: 0; }
+  .preview-stage {
+    padding: clamp(6px, 2vw, 20px); background: var(--bg-medium);
+    display: flex; overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .preview-frame-shell {
+    box-sizing: content-box;
+    flex-shrink: 0;
+    margin: 0 auto;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    background: var(--bg);
+    overflow: hidden;
+    transition: width 0.25s var(--ease-spring), height 0.25s var(--ease-spring);
+  }
+  .preview-frame-shell iframe {
+    display: block; border: 0; width: 100%; height: 100%; background: var(--bg);
+  }
+  .preview-meta {
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 9px 16px; border-top: 1px solid var(--border);
+    font: var(--fs-mono) var(--font-mono); color: var(--text-caption);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .preview-frame-shell { transition: none; }
+  }
   .hub-demo { border: 1px solid var(--border); border-radius: var(--radius-lg); }
   .hub-demo .hub-preview { display: grid; place-items: center; color: var(--text-caption); font: 11px var(--font-mono); }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></symbol>
+  <symbol id="icon-adjust" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+  <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
   <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
-  <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
-  <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
-  <symbol id="icon-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.5"/><path d="m9 20 3-6 3 3v5M8 10l4-3 3 4 3 1"/></symbol>
+  <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="icon-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 
@@ -55,118 +164,930 @@ sitemap: false
   </div>
 </header>
 
+<nav class="app-nav" aria-label="Kit sections" id="kit-nav">
+  <a href="#workspace" aria-current="location">Workspace</a>
+  <a href="#tokens">Foundations</a>
+  <a href="#calm">Navigation</a>
+  <a href="#status">Status</a>
+  <a href="#controls">Controls</a>
+  <a href="#responsive">Layouts</a>
+  <a href="#hub">Hub</a>
+</nav>
+
 <main class="kit">
-  <p class="kit-note">Every shared element in <code>/css/apps.css</code>, in both themes. Apps build on these and the tokens; one-offs go in each app's own CSS. Spec: <code>APPS.md</code>. Not linked from the site.</p>
+  <section class="kit-sec" id="workspace">
+    <h2 class="kit-h">One toolbar, two widths</h2>
+    <p class="kit-note">Pick a photograph and try list view. In a narrow panel the count moves below the tools, keeping each action in reach.</p>
 
-  <h2 class="kit-h">Tokens</h2>
-  <p class="kit-note">Surfaces and brand. Flip dark mode to see the same names resolve to dark values.</p>
-  <div class="swatches">
-    <div class="swatch"><i style="background:var(--bg)"></i><span>--bg</span></div>
-    <div class="swatch"><i style="background:var(--bg-medium)"></i><span>--bg-medium</span></div>
-    <div class="swatch"><i style="background:var(--bg-card)"></i><span>--bg-card</span></div>
-    <div class="swatch"><i style="background:var(--accent)"></i><span>--accent</span></div>
-    <div class="swatch"><i style="background:var(--accent-deep)"></i><span>--accent-deep</span></div>
-    <div class="swatch"><i style="background:var(--accent-bg-medium)"></i><span>--accent-bg-medium</span></div>
-    <div class="swatch"><i style="background:var(--fill)"></i><span>--fill</span></div>
-    <div class="swatch"><i style="background:var(--hover-bg)"></i><span>--hover-bg</span></div>
-  </div>
-  <div class="ink" style="margin-top:16px">
-    <span style="color:var(--text)">--text: primary copy and titles</span>
-    <span style="color:var(--text-body)">--text-body: long-form paragraphs</span>
-    <span style="color:var(--text-muted)">--text-muted: secondary copy</span>
-    <span style="color:var(--text-caption)">--text-caption: descriptions, labels</span>
-    <span style="color:var(--text-faint)">--text-faint: mono meta, dates</span>
-  </div>
-
-  <h2 class="kit-h">Header</h2>
-  <p class="kit-note">The page header above: favicon logo to <code>/</code>, two-word title with an accent second word, "by bdharva", actions on the right. Sticky, overlay background.</p>
-
-  <h2 class="kit-h">Buttons</h2>
-  <div class="row">
-    <button class="button">Button</button>
-    <button class="button button-primary">Primary</button>
-    <button class="button button-quiet">Quiet</button>
-    <button class="button" disabled>Disabled</button>
-    <button class="button" onclick="appToast('Link copied. It opens this exact view.')"><svg class="icon"><use href="#icon-link"/></svg>Show toast</button>
-    <button class="icon-button" aria-label="Search"><svg class="icon"><use href="#icon-search"/></svg></button>
-    <button class="icon-button" aria-pressed="true" aria-label="Walk"><svg class="icon"><use href="#icon-walk"/></svg></button>
-  </div>
-
-  <h2 class="kit-h">Segmented and switch</h2>
-  <div class="row">
-    <div class="segmented" id="seg">
-      <button aria-pressed="true"><svg class="icon"><use href="#icon-walk"/></svg>Walk</button>
-      <button aria-pressed="false">Ride</button>
-      <button aria-pressed="false">Train</button>
-    </div>
-    <label class="switch"><span>Show alternatives</span><input type="checkbox" role="switch" checked><i></i></label>
-  </div>
-
-  <h2 class="kit-h">Fields</h2>
-  <div class="row" style="align-items:flex-end">
-    <div class="field"><label for="k1">Pool size</label><input class="input" id="k1" type="number" value="25"></div>
-    <div class="field"><label for="k2">Week</label><select class="select" id="k2"><option>Week 8</option><option>Week 9</option></select></div>
-    <label class="search" style="min-width:260px"><svg class="icon"><use href="#icon-search"/></svg><input type="search" placeholder="Search a team or a bar"></label>
-  </div>
-
-  <h2 class="kit-h">Labels, tags, badges</h2>
-  <div class="row">
-    <span class="eyebrow">001 / Eyebrow label</span>
-    <span class="tag">Club</span>
-    <span class="tag tag-accent">Official</span>
-    <span class="tag">ESPN</span>
-    <span class="badge badge-high">High</span>
-    <span class="badge badge-medium">Medium</span>
-    <span class="badge badge-low">Low</span>
-  </div>
-
-  <h2 class="kit-h">Popover</h2>
-  <div class="popover" style="width:220px">
-    <button class="button button-quiet" style="width:100%;justify-content:flex-start">Copy link</button>
-    <button class="button button-quiet" style="width:100%;justify-content:flex-start">Share as image</button>
-  </div>
-
-  <h2 class="kit-h">App shell and panels</h2>
-  <p class="kit-note">Full apps use <code>body.app-shell</code> → <code>.app-header</code> + <code>.app-main</code> with <code>.app-panel</code> columns (they stack on phones).</p>
-  <div class="demo-shell app-shell" style="min-height:0">
-    <div class="app-main">
-      <div class="app-panel"><span class="eyebrow">Panel</span><div class="app-section">Section one</div><div class="app-section">Section two</div></div>
-      <div class="app-panel"><span class="eyebrow">Stage</span></div>
-    </div>
-  </div>
-
-  <h2 class="kit-h">Hub</h2>
-  <div class="hub-demo">
-    <div class="hub">
-      <div class="hub-heading">
-        <div><div class="eyebrow">A collection of interactive studies</div><h1>Hub Title</h1><p>One line about what ties the pieces together.</p></div>
-        <span class="tag">Two studies</span>
+    <div class="kit-workspace">
+      <div class="kit-width" role="group" aria-label="Example width">
+        <button class="button button-quiet" id="narrow" aria-pressed="false">Try 320 px</button>
       </div>
-      <div class="hub-gallery">
-        <a class="hub-card" href="#"><div class="hub-preview">preview</div><div class="hub-card-meta"><span class="eyebrow">001 / First piece</span><span>Explore ↗</span></div><h2>Piece one</h2><p>A question the piece answers, in one sentence.</p><span class="hub-card-note">What it plots · where the data comes from</span></a>
-        <a class="hub-card" href="#"><div class="hub-preview">preview</div><div class="hub-card-meta"><span class="eyebrow">002 / Second piece</span><span>Explore ↗</span></div><h2>Piece two</h2><p>Another question, another sentence.</p><span class="hub-card-note">What it plots · where the data comes from</span></a>
+      <div class="kit-album" id="album">
+        <div class="app-toolbar" id="album-bar">
+          <div class="app-nav" role="group" aria-label="Photo filter">
+            <button aria-pressed="true" id="all-photos">All</button>
+            <button aria-pressed="false" id="picks">Picks</button>
+          </div>
+          <span class="app-context" id="pick-count" role="status">0 of 3 picked</span>
+          <div class="app-tools">
+            <button class="icon-button" aria-pressed="false" id="list-mode" title="List view">
+              <svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg><span class="tool-label keep-label">List view</span>
+            </button>
+            <button class="icon-button" aria-expanded="false" aria-controls="photo-size" id="adjust" title="Preview size">
+              <svg class="icon" aria-hidden="true"><use href="#icon-adjust"/></svg><span class="tool-label">Preview size</span>
+            </button>
+          </div>
+        </div>
+        <div class="app-range" id="photo-size" hidden>
+          <label for="size">Photo height</label>
+          <input type="range" id="size" value="144" min="96" max="224" step="8" aria-valuetext="144 pixels">
+          <output for="size" id="height-value">144 px</output>
+        </div>
+        <div class="kit-photos" id="photos" role="group" aria-label="Pick photos">
+          <button aria-pressed="false">
+            <img src="/assets/heros/highpoints.webp" alt="Sunlit road below the mountains">
+            <span>First light<svg class="icon" aria-hidden="true"><use href="#icon-bookmark"/></svg></span>
+          </button>
+          <button aria-pressed="false">
+            <img src="/assets/heros/photos.webp" alt="Hiker on a green slope">
+            <span>The traverse<svg class="icon" aria-hidden="true"><use href="#icon-bookmark"/></svg></span>
+          </button>
+          <button aria-pressed="false">
+            <img src="/assets/heros/home.webp" alt="Cyclist descending toward a lake">
+            <span>The descent<svg class="icon" aria-hidden="true"><use href="#icon-bookmark"/></svg></span>
+          </button>
+        </div>
+        <div class="app-empty" id="no-picks" hidden>
+          <h3>No picks yet</h3>
+          <p>Select a photo to add it here.</p>
+          <button class="button" id="browse">Browse photos</button>
+        </div>
+        <div class="kit-change" id="change" hidden>
+          <span id="edit-label" role="status"></span><button class="button button-quiet" id="revert">Undo</button>
+        </div>
       </div>
-      <footer class="hub-footer"><span>HUB TITLE</span><a href="/">bdharva.com</a></footer>
     </div>
-  </div>
+    <details class="calm-drawer snippet-wrap">
+      <summary>Toolbar, range and empty state markup</summary>
+      <div class="snippet-head"><span class="eyebrow">HTML · wire actions in the app</span><button class="button button-quiet" data-copy-snippet>Copy</button></div>
+      <pre class="snippet-code" id="album-code"></pre>
+    </details>
+  </section>
+
+  <!-- 1. TOKENS & SWITCH -->
+  <section class="kit-sec" id="tokens">
+    <h2 class="kit-h">Type, color and icons</h2>
+    <p class="kit-note">Use DM Sans for names and instructions. Reserve JetBrains Mono for short labels, quantities and time. Let size, spacing and weight carry the hierarchy before lowering contrast.</p>
+    <div class="kit-specimen">
+      <div class="eyebrow">Field notes · 03</div>
+      <div class="app-title" style="margin:6px 0">The descent</div>
+      <p style="color:var(--text-body)">The last stretch of trail drops toward the lake.</p>
+      <div class="app-row-meta" style="margin-top:12px">4 × 6 in · Matte</div>
+    </div>
+    <p class="kit-note">Pair an 18 px icon with a 1.5 unit stroke and rounded ends. Give it a 44 px touch target. The theme switch keeps its smaller half-circle.</p>
+    <h3 class="kit-sub">Surfaces and accent</h3>
+    <div class="swatches">
+      <div class="swatch"><i style="background:var(--bg)"></i><span>--bg</span></div>
+      <div class="swatch"><i style="background:var(--bg-medium)"></i><span>--bg-medium</span></div>
+      <div class="swatch"><i style="background:var(--bg-card)"></i><span>--bg-card</span></div>
+      <div class="swatch"><i style="background:var(--accent)"></i><span>--accent</span></div>
+      <div class="swatch"><i style="background:var(--accent-text)"></i><span>--accent-text</span></div>
+      <div class="swatch"><i style="background:var(--accent-bg-medium)"></i><span>--accent-bg-medium</span></div>
+      <div class="swatch"><i style="background:var(--scrim)"></i><span>--scrim</span></div>
+      <div class="swatch"><i style="background:var(--media-backdrop)"></i><span>--media-backdrop</span></div>
+    </div>
+
+    <h3 class="kit-sub">Status colors</h3>
+    <div class="swatches">
+      <div class="swatch"><i style="background:var(--warn-bg);border-bottom:2px solid var(--warn)"></i><span style="color:var(--warn)">--warn</span></div>
+      <div class="swatch"><i style="background:var(--danger-bg);border-bottom:2px solid var(--danger)"></i><span style="color:var(--danger)">--danger</span></div>
+      <div class="swatch"><i style="background:var(--info-bg);border-bottom:2px solid var(--info)"></i><span style="color:var(--info)">--info</span></div>
+      <div class="swatch"><i style="background:var(--fill)"></i><span>--fill / --hover-bg</span></div>
+    </div>
+
+    <div class="ink">
+      <span style="color:var(--text)">--text: primary copy and titles</span>
+      <span style="color:var(--text-body)">--text-body: long-form paragraphs</span>
+      <span style="color:var(--text-muted)">--text-muted: secondary copy</span>
+      <span style="color:var(--text-caption)">--text-caption: descriptions, labels, eyebrows</span>
+      <span style="color:var(--accent-text);font-weight:500">--accent-text: readable mint link &amp; active accent label</span>
+    </div>
+
+    <h3 class="kit-sub">Theme switch</h3>
+    <div class="kit-specimen">
+      <div class="row" style="gap:20px">
+        <div class="row" style="gap:8px">
+          <label class="switch"><span>Dark mode</span><input type="checkbox" role="switch" data-theme-toggle><i></i></label>
+          <code>&lt;label class="switch"&gt;</code>
+        </div>
+        <div class="row" style="gap:8px">
+          <button type="button" class="switch" data-theme-toggle aria-label="Dark mode" aria-pressed="false"></button>
+          <code>&lt;button class="switch"&gt;</code>
+        </div>
+        <code>html.dark · localStorage['darkMode']</code>
+      </div>
+      <details class="calm-drawer snippet-wrap">
+        <summary><span>Theme switch markup</span></summary>
+        <div class="snippet-head"><span class="eyebrow">Both controls use the same theme</span><button class="button button-quiet" data-copy-snippet><svg class="icon"><use href="#icon-copy"/></svg>Copy</button></div>
+        <pre class="snippet-code">&lt;!-- Shape 1: HTML / Jekyll --&gt;
+&lt;label class="switch"&gt;
+  &lt;span&gt;Dark mode&lt;/span&gt;
+  &lt;input type="checkbox" role="switch" data-theme-toggle&gt;&lt;i&gt;&lt;/i&gt;
+&lt;/label&gt;
+
+&lt;!-- Shape 2: React / JS button --&gt;
+&lt;button type="button" class="switch" data-theme-toggle aria-label="Dark mode" aria-pressed="false"&gt;&lt;/button&gt;</pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- 2. CALM NAV & FLAT SURFACES -->
+  <section class="kit-sec" id="calm">
+    <h2 class="kit-h">Navigation and lists</h2>
+    <p class="kit-note">Links take you somewhere. Tabs switch panels in place. A step marks your position in a sequence. Try the arrow keys, Home and End in the tab row.</p>
+    <div class="app-nav" data-app-tabs role="tablist" aria-label="Collections" id="library-tabs" style="padding:0">
+      <button role="tab" id="tab-recent" aria-controls="recent" aria-selected="true">Recent</button>
+      <button role="tab" id="tab-archive" aria-controls="archive" aria-selected="false" tabindex="-1">Archive</button>
+    </div>
+    <div role="tabpanel" id="recent" aria-labelledby="tab-recent" class="app-group kit-panel">
+      <a class="app-list-row" href="/map-room/flights/">
+        <div class="app-row-body">
+          <div class="app-row-title">Flights</div>
+          <div class="app-row-sub">Trace a route across the globe.</div>
+        </div>
+        <svg class="icon hover-reveal" aria-hidden="true"><use href="#icon-arrow"/></svg>
+      </a>
+      <a class="app-list-row" href="/map-room/county-counting/">
+        <div class="app-row-body">
+          <div class="app-row-title">Counties</div>
+          <div class="app-row-sub">Watch the map fill in with each visit.</div>
+        </div>
+        <svg class="icon hover-reveal" aria-hidden="true"><use href="#icon-arrow"/></svg>
+      </a>
+    </div>
+    <div role="tabpanel" id="archive" aria-labelledby="tab-archive" class="app-group kit-panel" hidden>
+      <a class="app-list-row" href="/map-room/yarnball/">
+        <div class="app-row-body"><div class="app-row-title">Yarnball</div><div class="app-row-sub">Journeys from a single home.</div></div>
+        <svg class="icon hover-reveal" aria-hidden="true"><use href="#icon-arrow"/></svg>
+      </a>
+    </div>
+    <div class="app-steps" id="demo-steps" role="group" aria-label="Print steps" style="padding:0">
+      <button class="app-step is-active" aria-current="step">01 · Select</button>
+      <button class="app-step">02 · Proof</button>
+      <button class="app-step">03 · Print</button>
+    </div>
+    <p class="kit-note" id="step-text" role="status">Choose the photos for the print run.</p>
+    <details class="calm-drawer snippet-wrap">
+      <summary><span>Navigation and list markup</span></summary>
+      <div class="snippet-head"><span class="eyebrow">Tabs and linked rows</span><button class="button button-quiet" data-copy-snippet><svg class="icon"><use href="#icon-copy"/></svg>Copy</button></div>
+      <pre class="snippet-code" id="nav-code"></pre>
+    </details>
+  </section>
+
+  <!-- 3. 3-TIER STATUS GRAMMAR -->
+  <section class="kit-sec" id="status">
+    <h2 class="kit-h">Status and progress</h2>
+    <p class="kit-note">Use a dot beside visible text for background activity. Give a blocker a named label. Reserve solid mint for an action.</p>
+
+    <div class="kit-specimen">
+      <h3 class="kit-sub" style="margin-top:0">State beside a label</h3>
+      <div class="row" style="gap:16px">
+        <span class="row" style="gap:6px"><span class="sdot sdot-accent"></span><code>accent</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-warn"></span><code>warn</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-danger"></span><code>danger</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-info"></span><code>info</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-working"></span><code>working</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-muted"></span><code>muted</code></span>
+        <span class="row" style="gap:6px"><span class="sdot sdot-offline"></span><code>offline</code></span>
+        <span class="badge badge-high">High</span>
+        <span class="badge badge-medium">Medium</span>
+        <span class="badge badge-low">Low</span>
+      </div>
+
+      <h3 class="kit-sub">State that needs attention</h3>
+      <div class="row">
+        <span class="status-pill is-warn"><span class="sdot sdot-warn"></span>Your turn to select</span>
+        <span class="status-pill is-info">
+          <span class="status-pips"><span class="status-pip is-filled"></span><span class="status-pip"></span></span>
+          1 of 2 selected
+        </span>
+        <span class="status-pill is-danger"><span class="sdot sdot-danger"></span>Build blocked</span>
+        <span class="status-pill">Idle · 12m</span>
+      </div>
+
+      <h3 class="kit-sub">Summary across a pane</h3>
+      <div class="status-line" style="padding-inline:0;border-bottom:0">
+        <span><span class="sdot sdot-accent" style="margin-right:7px"></span>3 active sessions · 0 pending approvals</span>
+        <span>SYNCED 17:46</span>
+      </div>
+
+      <details class="calm-drawer snippet-wrap">
+        <summary><span>Status markup</span></summary>
+        <div class="snippet-head"><span class="eyebrow">Status examples</span><button class="button button-quiet" data-copy-snippet><svg class="icon"><use href="#icon-copy"/></svg>Copy</button></div>
+        <pre class="snippet-code">&lt;!-- Tier 1: ambient dot beside visible label --&gt;
+&lt;span class="sdot sdot-working" aria-hidden="true"&gt;&lt;/span&gt; Working
+
+&lt;!-- Tier 2: informational capsule (never solid mint CTA) --&gt;
+&lt;span class="status-pill is-warn"&gt;&lt;span class="sdot sdot-warn"&gt;&lt;/span&gt;Your turn to select&lt;/span&gt;
+&lt;span class="status-pill is-info"&gt;
+  &lt;span class="status-pips"&gt;&lt;span class="status-pip is-filled"&gt;&lt;/span&gt;&lt;span class="status-pip"&gt;&lt;/span&gt;&lt;/span&gt;
+  1 of 2 selected
+&lt;/span&gt;
+
+&lt;!-- Tier 3: quiet hairline --&gt;
+&lt;div class="status-line"&gt;&lt;span&gt;Synced · 0 issues&lt;/span&gt;&lt;span&gt;NOW&lt;/span&gt;&lt;/div&gt;</pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- 4. CONTROLS, FIELDS, MODAL & LIVE BOTTOM SHEET -->
+  <section class="kit-sec" id="controls">
+    <h2 class="kit-h">Controls and feedback</h2>
+    <p class="kit-note">One primary action commits the change. A quiet action undoes it. A field that needs attention keeps its explanation beside it.</p>
+    <form class="kit-specimen" id="print" novalidate>
+      <div class="row" style="align-items:flex-start">
+        <div class="field">
+          <label for="copies">Prints</label>
+          <input class="input" id="copies" type="number" min="1" max="12" value="2" required aria-describedby="copies-hint" style="width:92px">
+          <p id="copies-hint" class="field-hint" role="status">Choose 1 to 12 prints. Changes last until reload.</p>
+        </div>
+        <div class="field"><label for="paper">Paper</label><select class="select" id="paper"><option>Matte</option><option>Gloss</option></select></div>
+        <div class="field">
+          <span class="label" id="size-label">Size</span>
+          <div class="segmented" id="seg" role="group" aria-labelledby="size-label">
+            <button type="button" aria-pressed="true">4 × 6</button>
+            <button type="button" aria-pressed="false">5 × 7</button>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="button button-primary" type="submit">Apply</button>
+        <button class="button" type="button" data-open-sheet="demo-sheet">Details</button>
+        <button class="button button-quiet" type="button" id="undo-print" disabled>Undo</button>
+      </div>
+      <p id="print-state" role="status"></p>
+    </form>
+  </section>
+
+  <!-- 5. LIVE INTERACTIVE RESPONSIVE COMPOSITIONS -->
+  <section class="kit-sec" id="responsive">
+    <h2 class="kit-h">Responsive layouts</h2>
+    <p class="kit-note">Compare a list with a wide image at tablet width. Rotate the review deck by switching phone sizes. Scroll sideways to see a frame wider than this page.</p>
+    <div class="kit-specimen flush">
+      <div class="preview-toolbar">
+        <div class="app-nav" id="comp-picker" role="group" aria-label="Composition" style="padding:0 16px">
+          <button aria-pressed="true" data-comp="split">List and detail</button>
+          <button aria-pressed="false" data-comp="media">Wide media</button>
+          <button aria-pressed="false" data-comp="header">Header and phone nav</button>
+          <button aria-pressed="false" data-comp="deck">Review deck</button>
+        </div>
+        <div class="app-subbar" id="vp-picker" role="group" aria-label="Viewport size" style="padding:0 16px;border-bottom:0;background:var(--bg-medium)">
+          <button aria-pressed="true" data-vp="fit">Fit pane</button>
+          <button aria-pressed="false" data-vp="phone">390 px phone</button>
+          <button aria-pressed="false" data-vp="wide">844 px landscape</button>
+          <button aria-pressed="false" data-vp="tab-p">768 px tablet</button>
+          <button aria-pressed="false" data-vp="tab-l">1024 px tablet</button>
+          <button aria-pressed="false" data-vp="desk">1280 px desktop</button>
+        </div>
+      </div>
+      <div class="preview-stage">
+        <div class="preview-frame-shell" id="preview-shell" style="width:calc(100% - 2px);height:660px">
+          <iframe id="preview-frame" title="Live responsive composition preview"></iframe>
+        </div>
+      </div>
+      <div class="preview-meta">
+        <span id="preview-caption">Fit pane</span>
+        <span>apps.css · apps.js</span>
+      </div>
+    </div>
+
+    <details class="calm-drawer snippet-wrap">
+      <summary><span>Current layout markup</span></summary>
+      <div class="snippet-head"><span class="eyebrow" id="comp-snippet-label">Composition markup</span><button class="button button-quiet" data-copy-snippet><svg class="icon"><use href="#icon-copy"/></svg>Copy</button></div>
+      <pre class="snippet-code" id="comp-snippet-code"></pre>
+    </details>
+  </section>
+
+  <!-- 6. HUB -->
+  <section class="kit-sec" id="hub">
+    <h2 class="kit-h">A hub for related work</h2>
+    <p class="kit-note">Lead with the work. Each link includes its preview, title and purpose. The image follows the chosen theme.</p>
+    <div class="hub-demo">
+      <div class="hub">
+        <div class="hub-heading"><h3>Map Room</h3><span class="eyebrow">Two studies</span></div>
+        <div class="hub-gallery">
+          <a class="hub-card" href="/map-room/flights/">
+            <div class="hub-preview"><img data-preview-theme="light" src="/map-room/previews/flights-light.webp" alt=""><img data-preview-theme="dark" src="/map-room/previews/flights-dark.webp" alt=""></div>
+            <h3>Flights</h3><p>Follow each flight across the globe.</p>
+          </a>
+          <a class="hub-card" href="/map-room/county-counting/">
+            <div class="hub-preview"><img data-preview-theme="light" src="/map-room/previews/counties-light.webp" alt=""><img data-preview-theme="dark" src="/map-room/previews/counties-dark.webp" alt=""></div>
+            <h3>Counties</h3><p>Watch the map fill in with each visit.</p>
+          </a>
+        </div>
+        <footer class="hub-footer"><a href="/map-room/">All Map Room studies ↗</a></footer>
+      </div>
+    </div>
+  </section>
 </main>
 
-<dialog class="app-modal" id="info-dialog">
-  <header class="app-modal-header"><h2>How it works</h2><button class="icon-button" data-close-modal aria-label="Close"><svg class="icon"><use href="#icon-x"/></svg></button></header>
-  <div class="app-modal-body">
-    <p>The info modal stands in for a footer on interactives: what the app is, how to use it, and where the data comes from.</p>
-    <h3>Data</h3>
-    <p>Sources and caveats go here, with <a href="#">links</a>.</p>
+<!-- Live adaptive .app-sheet demo -->
+<dialog class="app-sheet" id="demo-sheet" aria-labelledby="demo-sheet-title">
+  <div class="app-sheet-handle" aria-hidden="true"></div>
+  <header class="app-sheet-header">
+    <h2 id="demo-sheet-title">Print details</h2>
+    <button class="icon-button" data-close-sheet aria-label="Close"><svg class="icon"><use href="#icon-x"/></svg></button>
+  </header>
+  <div class="app-sheet-tabs" data-app-tabs role="tablist" aria-label="Print details">
+    <button role="tab" id="tab-settings" aria-controls="settings" aria-selected="true">Applied settings</button>
+    <button role="tab" id="tab-paper" aria-controls="finishes" aria-selected="false" tabindex="-1">Paper guide</button>
   </div>
-  <footer class="app-modal-meta"><span>Data updated Oct 24, 2026</span><a href="/">bdharva.com</a></footer>
+  <div class="app-sheet-body">
+    <p role="tabpanel" id="settings" tabindex="0" aria-labelledby="tab-settings"></p>
+    <p role="tabpanel" id="finishes" tabindex="0" aria-labelledby="tab-paper" hidden>Matte softens reflections. Gloss gives colors a brighter finish and shows more glare.</p>
+  </div>
 </dialog>
+
+<dialog class="app-modal" id="info-dialog" aria-labelledby="info-dialog-title">
+  <header class="app-modal-header"><h2 id="info-dialog-title">How it works</h2><button class="icon-button" data-close-modal aria-label="Close"><svg class="icon"><use href="#icon-x"/></svg></button></header>
+  <div class="app-modal-body">
+    <p>Try the controls, compare layouts and copy a pattern into an app. Changes to examples last until reload. Use the half-circle to switch themes.</p>
+    <h3>Implementation</h3>
+    <p>Load <code>/css/apps.css</code> before app styles and include <code>/js/apps.js</code>. See section 9 of the design system for usage and keyboard behavior.</p>
+  </div>
+  <footer class="app-modal-meta"><a href="/DESIGN_SYSTEM/">Design system</a><a href="/">bdharva.com</a></footer>
+</dialog>
+
+<template id="split-example">
+  <header class="app-header">
+    <h1 class="app-title">Field <span>notes</span></h1>
+    <div class="app-header-actions"><button class="switch" data-theme-toggle aria-label="Dark mode"></button></div>
+  </header>
+  <main class="app-split">
+    <section class="app-panel">
+      <h2 class="eyebrow">Locations</h2>
+      <div class="app-group" id="loc-list" style="margin-top:12px">
+        <button type="button" class="app-list-row" data-loc="0" aria-current="true" style="width:100%;border:0;border-bottom:1px solid var(--border);background:var(--accent-bg-soft);text-align:left;cursor:pointer"><span class="app-row-body"><span class="app-row-title">The ridge</span><span class="app-row-sub">Above the tree line</span></span><span class="app-row-meta">01</span></button>
+        <button type="button" class="app-list-row" data-loc="1" style="width:100%;border:0;border-bottom:1px solid var(--border);background:none;text-align:left;cursor:pointer"><span class="app-row-body"><span class="app-row-title">The valley</span><span class="app-row-sub">Road at sunrise</span></span><span class="app-row-meta">02</span></button>
+        <button type="button" class="app-list-row" data-loc="2" style="width:100%;border:0;background:none;text-align:left;cursor:pointer"><span class="app-row-body"><span class="app-row-title">The descent</span><span class="app-row-sub">Drop toward the lake</span></span><span class="app-row-meta">03</span></button>
+      </div>
+    </section>
+    <aside class="app-panel" style="background:var(--bg-medium)">
+      <div class="eyebrow" id="loc-eyebrow">Location 01</div>
+      <h2 id="loc-title" style="margin:6px 0 12px;font-size:20px;font-weight:600;letter-spacing:-0.3px">The ridge</h2>
+      <img id="loc-photo" src="/assets/heros/photos.webp" alt="Hiker on a green slope" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-md)">
+      <p id="loc-copy" style="margin-top:12px;color:var(--text-body)">The path curves across the grass above the tree line.</p>
+    </aside>
+  </main>
+</template>
+<template id="media-example">
+  <header class="app-header">
+    <h1 class="app-title">Field <span>notes</span></h1>
+    <div class="app-header-actions"><button class="switch" data-theme-toggle aria-label="Dark mode"></button></div>
+  </header>
+  <main class="app-split is-media">
+    <section class="app-panel" style="justify-content:center;background:var(--media-backdrop);padding:0">
+      <img style="width:100%;aspect-ratio:16/9;object-fit:cover" src="/assets/heros/highpoints.webp" alt="Sunlit road below the mountains">
+    </section>
+    <aside class="app-panel">
+      <div class="eyebrow">Photo 01</div><h2 style="margin-top:6px;font-size:20px;font-weight:600;letter-spacing:-0.3px">First light</h2>
+      <div class="field app-section" style="margin-top:16px">
+        <label for="caption">Caption</label>
+        <input class="input" id="caption" value="A valley at sunrise" aria-describedby="caption-hint">
+        <p class="field-hint" id="caption-hint">Edit the caption and switch viewport sizes. Your text stays with the photograph.</p>
+      </div>
+    </aside>
+  </main>
+</template>
+<template id="header-example">
+  <header class="app-header">
+    <h1 class="app-title">Field <span>notes</span></h1>
+    <div class="app-header-actions">
+      <button class="switch" data-theme-toggle aria-label="Dark mode"></button>
+      <button class="icon-button" data-open-sheet="about" aria-label="About this collection">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+      </button>
+    </div>
+  </header>
+  <nav class="app-bottom-pill is-adaptive" aria-label="Location">
+    <button aria-current="page">The ridge</button>
+    <button>The valley</button>
+  </nav>
+  <main class="app-panel" style="padding-bottom:88px">
+    <h2 id="location" style="font-size:20px;font-weight:600;letter-spacing:-0.3px">The ridge</h2>
+    <img id="landscape" src="/assets/heros/photos.webp" alt="Hiker above a green valley" style="width:100%;max-width:720px;border-radius:var(--radius-md);margin-top:12px">
+  </main>
+  <dialog class="app-sheet" id="about" aria-labelledby="about-title">
+    <div class="app-sheet-handle" aria-hidden="true"></div>
+    <header class="app-sheet-header"><h2 id="about-title">Two routes</h2><button class="icon-button" data-close-sheet aria-label="Close"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="app-sheet-body">Photographs from the trail and the road.</div>
+  </dialog>
+</template>
+<template id="review-example">
+  <header class="app-header">
+    <h1 class="app-title">Field <span>notes</span></h1>
+    <div class="app-header-actions">
+      <button class="button button-quiet" id="count" aria-haspopup="dialog">0 of 3 reviewed</button>
+      <button class="switch" data-theme-toggle aria-label="Dark mode"></button>
+    </div>
+  </header>
+  <main class="app-split is-media">
+    <section class="review-media" aria-label="Photo">
+      <div class="review-stage"><img id="photo" alt=""></div>
+      <nav class="review-progress" aria-label="Photos"></nav>
+    </section>
+    <section class="review-inspector" aria-label="Review photo">
+      <div class="review-cue">
+        <div class="review-meta"><span id="position"></span><span id="verdict" role="status"></span></div>
+        <h2 id="subject" aria-live="polite"></h2>
+        <p class="review-cue-text" id="question"></p>
+        <div class="segmented" role="group" aria-label="Verdict">
+          <button>Flag</button><button>Polish</button><button>Pass</button>
+        </div>
+        <label for="note">Notes</label>
+        <textarea class="input" rows="2" id="note" placeholder="What would you change?"></textarea>
+      </div>
+      <div class="app-dock">
+        <button class="button button-quiet" id="undo" disabled>Undo</button>
+        <button class="button button-primary" id="next">Next photo</button>
+      </div>
+    </section>
+  </main>
+  <dialog class="app-sheet" id="summary" aria-labelledby="summary-title">
+    <div class="app-sheet-handle" aria-hidden="true"></div>
+    <header class="app-sheet-header"><h2 id="summary-title">Review photos</h2><button class="icon-button" data-close-sheet aria-label="Close"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="app-sheet-body">
+      <div id="results"></div>
+      <p style="margin-top:14px;font-size:13px;color:var(--text-muted)">Practice review. Nothing is sent. Reload to start over.</p>
+    </div>
+  </dialog>
+</template>
 
 <script src="/js/apps.js"></script>
 <script>
-  document.getElementById('seg').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+(function () {
+  function photoExample() {
+    const byId = id => document.getElementById(id);
+    const photos = byId('photos');
+    const buttons = [...photos.querySelectorAll('button')];
+    const picked = b => b.getAttribute('aria-pressed') === 'true';
+    const changes = [];
+    let onlyPicks = false;
+    function render() {
+      const count = buttons.filter(picked).length;
+      const empty = onlyPicks && !count;
+      byId('pick-count').textContent = count + ' of ' + buttons.length + ' picked';
+      byId('all-photos').setAttribute('aria-pressed', String(!onlyPicks));
+      byId('picks').setAttribute('aria-pressed', String(onlyPicks));
+      buttons.forEach(b => { b.hidden = onlyPicks && !picked(b); });
+      photos.hidden = empty;
+      byId('no-picks').hidden = !empty;
+      const last = changes.at(-1);
+      byId('change').hidden = !last;
+      if (last) {
+        byId('edit-label').textContent = (last.previous ? 'Removed ' : 'Picked ') + last.name;
+        byId('revert').setAttribute('aria-label', 'Undo ' + (last.previous ? 'removal of ' : 'pick of ') + last.name);
+      }
+    }
+    function standalone(id) {
+      const copy = byId(id).cloneNode(true);
+      copy.querySelectorAll('use').forEach(use => {
+        const symbol = document.querySelector(use.getAttribute('href'));
+        const svg = use.parentElement;
+        svg.setAttribute('viewBox', symbol.getAttribute('viewBox'));
+        svg.innerHTML = symbol.innerHTML;
+      });
+      return copy.outerHTML;
+    }
+    byId('album-code').textContent = ['album-bar', 'photo-size', 'no-picks'].map(standalone).join('\n\n');
+    byId('nav-code').textContent = ['library-tabs', 'recent', 'archive'].map(standalone).join('\n\n');
+    byId('narrow').onclick = function () {
+      const narrow = byId('album').classList.toggle('narrow');
+      this.textContent = narrow ? 'Full width' : 'Try 320 px';
+      this.setAttribute('aria-pressed', String(narrow));
+    };
+    byId('all-photos').onclick = () => { onlyPicks = false; render(); };
+    byId('picks').onclick = () => { onlyPicks = true; render(); };
+    byId('browse').onclick = () => { byId('all-photos').click(); buttons[0].focus(); };
+    byId('list-mode').onclick = function () {
+      const list = photos.classList.toggle('list');
+      this.setAttribute('aria-pressed', String(list));
+      const input = byId('size');
+      const height = Number(input.value) * (list ? .5 : 2);
+      input.min = list ? 48 : 96;
+      input.max = list ? 112 : 224;
+      input.step = list ? 4 : 8;
+      input.value = height;
+      updateSize();
+    };
+    byId('adjust').onclick = function () {
+      const field = byId('photo-size');
+      field.hidden = !field.hidden;
+      this.setAttribute('aria-expanded', String(!field.hidden));
+    };
+    function updateSize() {
+      const input = byId('size');
+      const height = Number(input.value);
+      photos.style.setProperty('--photo-height', input.value + 'px');
+      byId('height-value').textContent = height + ' px';
+      input.setAttribute('aria-valuetext', height + ' pixels');
+    }
+    byId('size').oninput = updateSize;
+    buttons.forEach(b => {
+      b.onclick = () => {
+        changes.push({ button: b, name: b.textContent.trim(), previous: picked(b) });
+        b.setAttribute('aria-pressed', String(!picked(b)));
+        render();
+        if (b.hidden) (buttons.find(picked) || byId('browse')).focus();
+      };
+    });
+    byId('revert').onclick = () => {
+      const last = changes.pop();
+      last.button.setAttribute('aria-pressed', String(last.previous));
+      render();
+      if (!changes.length) (last.button.hidden ? byId('picks') : last.button).focus();
+    };
+    updateSize();
+    render();
+  }
+  photoExample();
+
+  function printExample() {
+    const form = document.getElementById('print');
+    const input = document.getElementById('copies');
+    const paper = document.getElementById('paper');
+    const hint = document.getElementById('copies-hint');
+    const initialHint = hint.textContent;
+    const sizes = [...document.querySelectorAll('#seg button')];
+    const undo = document.getElementById('undo-print');
+    const applied = [];
+    let size = 0;
+    function choose(i) {
+      size = i;
+      sizes.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+    }
+    sizes.forEach((b, i) => { b.onclick = () => choose(i); });
+    function refresh() {
+      const p = applied.at(-1);
+      const text = p.copies + (p.copies === '1' ? ' print' : ' prints') + ' · ' + p.paper + ' · ' + sizes[p.size].textContent + ' in';
+      document.getElementById('print-state').textContent = 'Applied · ' + text;
+      document.getElementById('settings').textContent = text;
+      undo.disabled = applied.length <= 1;
+      hint.textContent = initialHint;
+      input.removeAttribute('aria-invalid');
+    }
+    function apply() {
+      const last = applied.at(-1);
+      if (!last || last.copies !== input.value || last.paper !== paper.value || last.size !== size) {
+        applied.push({ copies: input.value, paper: paper.value, size });
+      }
+      refresh();
+    }
+    form.onsubmit = e => {
+      e.preventDefault();
+      if (!input.validity.valid) {
+        input.setAttribute('aria-invalid', 'true');
+        hint.textContent = 'Enter a whole number from 1 to 12.';
+        input.focus();
+        return;
+      }
+      apply();
+      window.appToast('Print settings applied');
+    };
+    input.oninput = () => {
+      if (input.validity.valid) {
+        hint.textContent = initialHint;
+        input.removeAttribute('aria-invalid');
+      }
+    };
+    undo.onclick = () => {
+      const removed = applied.pop();
+      const p = applied.at(-1);
+      const draftUnchanged = input.value === removed.copies && paper.value === removed.paper && size === removed.size;
+      if (draftUnchanged) {
+        input.value = p.copies;
+        paper.value = p.paper;
+        choose(p.size);
+        refresh();
+        window.appToast('Reverted print settings');
+      } else {
+        refresh();
+        window.appToast('Reverted applied settings · draft kept');
+      }
+      if (undo.disabled) input.focus();
+    };
+    apply();
+  }
+  printExample();
+
+  const steps = [...document.querySelectorAll('#demo-steps button')];
+  steps.forEach((button, i) => {
+    button.onclick = () => {
+      steps.forEach((step, j) => {
+        step.classList.toggle('is-active', i === j);
+        step.classList.toggle('is-done', j < i);
+        if (i === j) step.setAttribute('aria-current', 'step');
+        else step.removeAttribute('aria-current');
+      });
+      document.getElementById('step-text').textContent = [
+        'Choose the photos for the print run.', 'Check the crop and paper size.', 'Confirm the number of copies.'
+      ][i];
+    };
   });
+
+  const nav = document.getElementById('kit-nav');
+  const links = [...nav.querySelectorAll('a')];
+  function markSection() {
+    const top = nav.getBoundingClientRect().bottom + Math.min(180, window.innerHeight * 0.28);
+    const current = links.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= top).at(-1) || links[0];
+    if (current.hasAttribute('aria-current')) return;
+    links.forEach(a => a.removeAttribute('aria-current'));
+    current.setAttribute('aria-current', 'location');
+    if (!nav.matches(':focus-within')) {
+      const rect = current.getBoundingClientRect();
+      if (rect.left < 0 || rect.right > nav.clientWidth) nav.scrollLeft += rect.left - 16;
+    }
+  }
+  const header = document.querySelector('body > .app-header');
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--kit-top', header.offsetHeight + 'px');
+    markSection();
+  }).observe(header);
+  window.addEventListener('scroll', markSection, { passive: true });
+
+  // Copy snippet buttons
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-copy-snippet]');
+    if (!btn) return;
+    var pre = btn.closest('details').querySelector('pre');
+    if (!pre) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pre.textContent)
+        .then(function () { window.appToast('Snippet copied'); })
+        .catch(function () { window.appToast('Copy blocked — select snippet manually'); });
+    } else {
+      window.appToast('Select & copy snippet');
+    }
+  });
+
+  // Live responsive iframe preview
+  var shell = document.getElementById('preview-shell');
+  var frame = document.getElementById('preview-frame');
+  var caption = document.getElementById('preview-caption');
+  var snippetLabel = document.getElementById('comp-snippet-label');
+  var snippetCode = document.getElementById('comp-snippet-code');
+
+  var VPS = {
+    fit: { w: 'calc(100% - 2px)', h: '660px', note: 'Fit pane · uses the available width' },
+    phone: { w: '390px', h: '660px', note: '390×660 · Phone tier (≤739px · 16px gutter)' },
+    wide: { w: '844px', h: '390px', note: '844×390 · Phone landscape · scroll sideways to see the full frame' },
+    'tab-p': { w: '768px', h: '900px', note: '768×900 · Tablet Portrait (740–1024px · .app-split 2-pane, .app-split.is-media stacks)' },
+    'tab-l': { w: '1024px', h: '660px', note: '1024×660 · Tablet Landscape (740–1024px · both splits 2-pane · scroll frame if narrow)' },
+    desk: { w: '1280px', h: '640px', note: '1280×640 · Desktop tier (≥1025px · 52px gutter · scroll frame if narrow)' }
+  };
+
+  // All review decisions stay in the example. The shared layer owns layout and touch behavior.
+  function demoReview() {
+    const $ = id => document.getElementById(id);
+    const photos = [
+      ['highpoints', 'First light', 'Sunlit road below the mountains', 'Does the road lead your eye into the mountains?'],
+      ['photos', 'The traverse', 'A hiker on a narrow trail above a valley', 'Can you spot the hiker against the slope?'],
+      ['home', 'The descent', 'A cyclist in red descending toward a lake', 'Does the red jacket stand out against the valley?']
+    ].map(([file, name, alt, ask]) => ({ src: '/assets/heros/' + file + '.webp', name, alt, ask, note: '', vote: '' }));
+    const choices = [...document.querySelectorAll('.segmented button')];
+    const edits = [];
+    let current = 0;
+    const rail = document.querySelector('.review-progress');
+    const thumbs = photos.map((photo, index) => {
+      const button = document.createElement('button');
+      const img = new Image();
+      img.src = photo.src;
+      img.alt = '';
+      button.append(img);
+      button.onclick = () => show(index);
+      rail.append(button);
+      return button;
+    });
+
+    function update() {
+      const vote = photos[current].vote;
+      $('verdict').textContent = vote || 'Unreviewed';
+      $('count').textContent = photos.filter(p => p.vote).length + ' of ' + photos.length + ' reviewed';
+      choices.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === vote)));
+      thumbs.forEach((button, i) => {
+        const p = photos[i];
+        button.setAttribute('aria-current', String(i === current));
+        button.setAttribute('aria-label', p.name + ', ' + (p.vote || 'unreviewed'));
+        button.dataset.mark = ({ Flag: '!', Polish: '~', Pass: '✓' })[p.vote] || '';
+      });
+      const last = edits.at(-1);
+      $('undo').disabled = !last;
+      const num = last ? '0' + (last.index + 1) : '';
+      $('undo').textContent = last ? 'Undo ' + last.action + ' · ' + num : 'Undo';
+      $('undo').setAttribute('aria-label', last ? 'Undo ' + last.action + ' on ' + photos[last.index].name : 'Undo');
+      $('undo').title = last ? 'Undo ' + last.action + ' on ' + photos[last.index].name : '';
+    }
+
+    function show(index) {
+      const p = photos[index];
+      if (!p) return;
+      current = index;
+      $('photo').alt = p.alt;
+      $('photo').src = p.src;
+      $('position').textContent = 'Photo ' + (index + 1) + ' / ' + photos.length;
+      $('subject').textContent = p.name;
+      $('question').textContent = p.ask;
+      $('note').value = p.note;
+      $('next').textContent = index === photos.length - 1 ? 'Summary' : 'Next photo';
+      document.querySelector('.review-cue').scrollTop = 0;
+      update();
+    }
+
+    function summary() {
+      $('results').replaceChildren(...photos.map((p, i) => {
+        const b = document.createElement('button');
+        b.className = 'app-list-row';
+        b.textContent = p.name + ' · ' + (p.vote || 'Unreviewed');
+        if (p.note.trim()) {
+          const excerpt = document.createElement('span');
+          excerpt.textContent = p.note.trim();
+          b.append(excerpt);
+        }
+        b.onclick = () => { $('summary').close(); show(i); thumbs[i].focus(); };
+        return b;
+      }));
+      $('summary').showModal();
+    }
+
+    $('note').oninput = e => { photos[current].note = e.target.value; };
+    choices.forEach(b => b.onclick = () => {
+      const p = photos[current];
+      const vote = p.vote === b.textContent ? '' : b.textContent;
+      edits.push({ index: current, before: p.vote, action: vote || 'clear' });
+      p.vote = vote;
+      update();
+    });
+    $('undo').onclick = () => {
+      const last = edits.pop();
+      photos[last.index].vote = last.before;
+      show(last.index);
+      if (!edits.length) thumbs[current].focus({ preventScroll: true });
+    };
+    $('count').onclick = summary;
+    $('next').onclick = () => current === photos.length - 1 ? summary() : show(current + 1);
+    rail.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      show(thumbs.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1));
+      thumbs[current].focus();
+    });
+    window.appBindSwipe(document.querySelector('.review-stage'), {
+      onLeft: () => show(current + 1), onRight: () => show(current - 1)
+    });
+    show(0);
+  }
+
+  function demoSplit() {
+    const items = [
+      { id: '01', title: 'The ridge', img: '/assets/heros/photos.webp', alt: 'Hiker on a green slope', copy: 'The path curves across the grass above the tree line.' },
+      { id: '02', title: 'The valley', img: '/assets/heros/highpoints.webp', alt: 'Sunlit road below the mountains', copy: 'The road runs into the sun below the mountains.' },
+      { id: '03', title: 'The descent', img: '/assets/heros/home.webp', alt: 'Cyclist descending toward a lake', copy: 'The last stretch of trail drops toward the lake.' }
+    ];
+    const rows = [...document.querySelectorAll('#loc-list button')];
+    rows.forEach((btn, i) => {
+      btn.onclick = () => {
+        const item = items[i];
+        rows.forEach((r, j) => {
+          const active = j === i;
+          if (active) r.setAttribute('aria-current', 'true');
+          else r.removeAttribute('aria-current');
+          r.style.background = active ? 'var(--accent-bg-soft)' : 'none';
+        });
+        document.getElementById('loc-eyebrow').textContent = 'Location ' + item.id;
+        document.getElementById('loc-title').textContent = item.title;
+        const img = document.getElementById('loc-photo');
+        img.src = item.img;
+        img.alt = item.alt;
+        document.getElementById('loc-copy').textContent = item.copy;
+      };
+    });
+  }
+
+  function demoHeader() {
+    const places = [...document.querySelectorAll('.app-bottom-pill button')];
+    const photo = document.getElementById('landscape');
+    places.forEach((button, i) => {
+      button.onclick = () => {
+        places.forEach(b => b.removeAttribute('aria-current'));
+        button.setAttribute('aria-current', 'page');
+        document.getElementById('location').textContent = button.textContent;
+        photo.src = '/assets/heros/' + (i ? 'highpoints' : 'photos') + '.webp';
+        photo.alt = i ? 'Sunlit road below the mountains' : 'Hiker above a green valley';
+      };
+    });
+  }
+
+  var COMPS = {
+    split: {
+      label: 'List and detail',
+      cls: 'app-shell',
+      inner: document.getElementById('split-example').innerHTML.trim(),
+      extraJs: '(' + demoSplit.toString() + ')();'
+    },
+    media: {
+      label: 'Wide media',
+      cls: 'app-shell',
+      inner: document.getElementById('media-example').innerHTML.trim()
+    },
+    header: {
+      label: 'Header and phone navigation',
+      cls: 'app-shell',
+      inner: document.getElementById('header-example').innerHTML.trim(),
+      extraJs: '(' + demoHeader.toString() + ')();'
+    },
+    deck: {
+      label: 'Review deck · independent navigation and verdicts',
+      cls: 'review-deck',
+      inner: document.getElementById('review-example').innerHTML.trim(),
+      extraJs: '(' + demoReview.toString() + ')();'
+    }
+  };
+
+  var curComp = 'split';
+  var curVp = 'fit';
+  var syncingTheme = false;
+  var cssHref = new URL('/css/apps.css', location.href).href;
+  var jsHref = new URL('/js/apps.js', location.href).href;
+
+  function renderPreview() {
+    var vp = VPS[curVp];
+    var comp = COMPS[curComp];
+    shell.style.width = vp.w;
+    shell.style.height = vp.h;
+    caption.textContent = vp.note;
+    if (curComp === 'deck') caption.textContent += ' · Sample only. Switch sizes to keep reviewing. Changing examples resets the draft.';
+    if (frame.dataset.composition === curComp) return;
+    frame.dataset.composition = curComp;
+    snippetLabel.textContent = comp.label;
+    var isDark = document.documentElement.classList.contains('dark');
+    var extra = comp.extraJs ? '<script>' + comp.extraJs + '<\/script>' : '';
+    snippetCode.textContent = '<body class="' + comp.cls + '">\n' + comp.inner + '\n<script src="/js/apps.js"><\/script>' + extra + '\n</body>';
+    // Fragment links inside srcdoc otherwise resolve against the outer gallery.
+    var inner = comp.inner.replace(/href="#/g, 'href="about:srcdoc#');
+    frame.srcdoc = '<!DOCTYPE html><html lang="en" class="' + (isDark ? 'dark' : '') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+      '<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">' +
+      '<link rel="stylesheet" href="' + cssHref + '"></head><body class="' + comp.cls + '">' + inner +
+      '<script src="' + jsHref + '"><\/script>' + extra + '</body></html>';
+  }
+
+  frame.addEventListener('load', function () {
+    try {
+      var fdoc = frame.contentDocument;
+      if (!fdoc) return;
+      fdoc.addEventListener('themechange', function (e) {
+        if (syncingTheme) return;
+        var dark = Boolean(e.detail && e.detail.dark);
+        if (document.documentElement.classList.contains('dark') !== dark) {
+          syncingTheme = true;
+          window.appSetDark(dark);
+          syncingTheme = false;
+        }
+      });
+    } catch (e) {}
+  });
+
+  document.getElementById('comp-picker').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-comp]');
+    if (!b) return;
+    curComp = b.dataset.comp;
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    renderPreview();
+  });
+
+  document.getElementById('vp-picker').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-vp]');
+    if (!b) return;
+    curVp = b.dataset.vp;
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    renderPreview();
+  });
+
+  document.addEventListener('themechange', function (e) {
+    if (syncingTheme) return;
+    try {
+      var fwin = frame.contentWindow;
+      var dark = Boolean(e.detail && e.detail.dark);
+      if (fwin && typeof fwin.appSetDark === 'function' && fwin.document.documentElement.classList.contains('dark') !== dark) {
+        syncingTheme = true;
+        fwin.appSetDark(dark);
+        syncingTheme = false;
+      }
+    } catch (err) {}
+  });
+
+  renderPreview();
+})();
 </script>
 </body>
 </html>
